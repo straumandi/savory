@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Savory</string>
+    <string name="title_activity_home_screen">HomeScreen</string>
+    <string name="title_activity_create_recipe">CreateRecipeActivity</string>
 </resources>

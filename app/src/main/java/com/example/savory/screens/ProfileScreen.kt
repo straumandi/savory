@@ -1,105 +1,155 @@
-package com.example.savory.screens
-
-import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
-import coil.compose.rememberImagePainter
+import com.example.savory.R
+import com.example.savory.viewmodels.ProfileViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(
     navController: NavController,
-    context: Context = LocalContext.current
+    profileViewModel: ProfileViewModel = viewModel()
 ) {
-    // Mock data, replace with actual data fetching logic
-    val userId = "12345"
-    val username = "JohnDoe"
-    val email = "john.doe@example.com"
-    val profilePicture = "https://img.freepik.com/fotos-premium/foto-leeres-holzdock-in-einem-see-waehrend-eines-atemberaubenden-sonnenuntergangs-ein-kuehler-hintergrund-friedliche-landschaft_136558-70957.jpg?w=2000"
-    val bio = "Food lover and home cook."
-    val followersCount = 150
-    val followingCount = 100
-    val createdAt = "2021-01-01"
-    val updatedAt = "2021-06-01"
+    val userProfileState by profileViewModel.profileData
+    val isLoading by profileViewModel.isLoading
+    val coroutineScope = rememberCoroutineScope()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // Profile Picture
-        Image(
-            painter = rememberAsyncImagePainter(profilePicture),
-            contentDescription = null,
-            modifier = Modifier
-                .size(128.dp)
-                .padding(16.dp),
-            contentScale = ContentScale.Crop
-        )
-
-        // Username
-        Text(
-            text = username,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-        )
-
-        // Email
-        Text(
-            text = email,
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.Gray,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-
-        // Bio
-        Text(
-            text = bio,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-
-        // Followers and Following Count
-        Row(
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(text = followersCount.toString(), fontWeight = FontWeight.Bold)
-                Text(text = "Followers", color = Color.Gray)
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(text = followingCount.toString(), fontWeight = FontWeight.Bold)
-                Text(text = "Following", color = Color.Gray)
+    // RememberLauncher to pick image
+    val pickImageLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            coroutineScope.launch {
+                profileViewModel.uploadImageAndUpdateProfile(it)
             }
         }
+    }
 
-        Spacer(modifier = Modifier.height(24.dp))
+    Box(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
 
-        // Timestamps
-        Text(
-            text = "Joined on $createdAt",
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        Text(
-            text = "Last updated on $updatedAt",
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray
-        )
+            if (isLoading) {
+                CircularProgressIndicator()
+                return
+            }
+
+            userProfileState?.let { userProfile ->
+                var username by remember { mutableStateOf(userProfile.username) }
+                var email by remember { mutableStateOf(userProfile.email) }
+                var bio by remember { mutableStateOf(userProfile.bio ?: "") }
+
+                if (userProfile.profilePicture != null) {
+                    Image(
+                        painter = rememberAsyncImagePainter(
+                            userProfile.profilePicture,
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(200.dp)
+                            .clip(RoundedCornerShape(50))
+                            .padding(16.dp)
+                            .clickable {
+                                pickImageLauncher.launch("image/*")
+                            },
+                        contentScale = ContentScale.Crop,
+                    )
+                } else {
+                    Button(
+                        onClick = {
+                            pickImageLauncher.launch("image/*")
+                        },
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+                        Text(stringResource(R.string.add_profile_picture))
+                    }
+                }
+
+                OutlinedTextField(
+                    value = username,
+                    onValueChange = { username = it },
+                    label = { Text(stringResource(id = R.string.username)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it },
+                    readOnly = true,
+                    label = { Text(stringResource(id = R.string.email)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                OutlinedTextField(
+                    value = bio,
+                    onValueChange = { bio = it },
+                    label = { Text(stringResource(id = R.string.bio)) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+
+
+                Button(
+                    onClick = {
+                        userProfileState?.let { userProfile ->
+                            profileViewModel.updateUserProfile(
+                                userProfile.copy(
+                                    username = username,
+                                    email = email,
+                                    bio = bio
+                                )
+                            )
+                        }
+                    },
+                    modifier = Modifier
+                        .padding(16.dp)
+                ) {
+                    Text(stringResource(R.string.save_changes))
+                }
+            } ?: run {
+                Text(stringResource(R.string.profile_not_found))
+            }
+
+        }
     }
 }

@@ -1,0 +1,15 @@
+package com.example.savory.models
+
+import java.util.Date
+
+data class User(
+    val userId: String = "",
+    val username: String = "",
+    val email: String = "",
+    val profilePicture: String? = null,
+    val bio: String? = null,
+    val followersCount: Int = 0,
+    val followingCount: Int = 0,
+    val createdAt: Date? = null,
+    val updatedAt: Date? = null
+)

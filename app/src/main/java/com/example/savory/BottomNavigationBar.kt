@@ -1,5 +1,6 @@
 package com.example.savory
 
+import ProfileScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -23,10 +24,8 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-
-import com.example.savory.screens.HomeScreen
 import com.example.savory.screens.CreateRecipeScreen
-import com.example.savory.screens.ProfileScreen
+import com.example.savory.screens.HomeScreen
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,7 +54,9 @@ fun BottomNavigationBar() {
 
     // scaffold to hold our bottom navigation Bar
     Scaffold(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF004FAB)),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF004FAB)),
         bottomBar = {
             NavigationBar {
                 //getting the list of bottom navigation items for our data class

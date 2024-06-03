@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "562148209561",
+    "project_id": "savory-b3c66",
+    "storage_bucket": "savory-b3c66.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:562148209561:android:d26debff98d8fba06dd908",
+        "android_client_info": {
+          "package_name": "com.example.savory"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "562148209561-i16jf4n5110242m9qa6m4k5sq7qr9jjr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.savory",
+            "certificate_hash": "da3ad69bbc06c36e58c0d47f8492b5b428408510"
+          }
+        },
+        {
+          "client_id": "562148209561-49h8unp9tgtviq0ji3hlqrkmh5l9tpg4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDKq5RJA7HqxBEqh4JvR_FRrDKBDS8kiDw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "562148209561-49h8unp9tgtviq0ji3hlqrkmh5l9tpg4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

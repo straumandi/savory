@@ -2,4 +2,19 @@
     <string name="app_name">Savory</string>
     <string name="title_activity_home_screen">HomeScreen</string>
     <string name="title_activity_create_recipe">CreateRecipeActivity</string>
+    <string name="title_activity_register">RegisterActivity</string>
+    <string name="title_activity_login">LoginActivity</string>
+    <string name="email">Email</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="register">Register</string>
+    <string name="login">Login</string>
+    <string name="not_registered_yet">Not registered yet?</string>
+    <string name="sign_up_here">Sign up here</string>
+    <string name="already_registered_sign_in_here">Already registered? Sign in here!</string>
+    <string name="hide_password">Hide password</string>
+    <string name="show_password">Show password</string>
+    <string name="login_error">Login Error</string>
+    <string name="ok">OK</string>
+    <string name="failed_to_login">Failed to login</string>
 </resources>

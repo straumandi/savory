@@ -17,4 +17,8 @@
     <string name="login_error">Login Error</string>
     <string name="ok">OK</string>
     <string name="failed_to_login">Failed to login</string>
+    <string name="bio">Bio</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="profile_not_found">Profile not found</string>
+    <string name="add_profile_picture">Add Profile Picture</string>
 </resources>

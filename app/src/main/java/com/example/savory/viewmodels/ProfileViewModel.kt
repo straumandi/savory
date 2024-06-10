@@ -20,6 +20,7 @@ class ProfileViewModel : ViewModel() {
     val profileData: State<User?> = _profileData
     var isLoading = mutableStateOf(true)
     var errorMessage = mutableStateOf<String?>(null)
+    var successMessage = mutableStateOf<String?>(null)
     private val storageRef = FirebaseStorage.getInstance().reference
 
     init {
@@ -52,7 +53,12 @@ class ProfileViewModel : ViewModel() {
             auth.currentUser?.uid?.let { uid ->
                 Firebase.firestore.collection("users").document(uid)
                     .set(updatedUser, SetOptions.merge())
-                    .addOnFailureListener { e -> errorMessage.value = e.localizedMessage }
+                    .addOnSuccessListener {
+                        successMessage.value = "Profile updated successfully"
+                    }
+                    .addOnFailureListener { e ->
+                        errorMessage.value = e.localizedMessage
+                    }
             }
         }
     }

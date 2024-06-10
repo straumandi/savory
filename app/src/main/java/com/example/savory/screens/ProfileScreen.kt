@@ -15,8 +15,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,8 +47,26 @@ fun ProfileScreen(
     val userProfileState by profileViewModel.profileData
     val isLoading by profileViewModel.isLoading
     val coroutineScope = rememberCoroutineScope()
+    val successMessage by profileViewModel.successMessage
+    val errorMessage by profileViewModel.errorMessage
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    // RememberLauncher to pick image
+    LaunchedEffect(successMessage) {
+        successMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            profileViewModel.successMessage.value =
+                null
+        }
+    }
+
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            profileViewModel.errorMessage.value =
+                null
+        }
+    }
+
     val pickImageLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -55,101 +77,101 @@ fun ProfileScreen(
         }
     }
 
-    Box(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        Column(
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { paddingValues ->
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(paddingValues)
         ) {
-
             if (isLoading) {
-                CircularProgressIndicator()
-                return
-            }
-
-            userProfileState?.let { userProfile ->
-                var username by remember { mutableStateOf(userProfile.username) }
-                var email by remember { mutableStateOf(userProfile.email) }
-                var bio by remember { mutableStateOf(userProfile.bio ?: "") }
-
-                if (userProfile.profilePicture != null) {
-                    Image(
-                        painter = rememberAsyncImagePainter(
-                            userProfile.profilePicture,
-                        ),
-                        contentDescription = null,
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            } else {
+                userProfileState?.let { userProfile ->
+                    Column(
                         modifier = Modifier
-                            .size(200.dp)
-                            .clip(RoundedCornerShape(50))
-                            .padding(16.dp)
-                            .clickable {
-                                pickImageLauncher.launch("image/*")
-                            },
-                        contentScale = ContentScale.Crop,
-                    )
-                } else {
-                    Button(
-                        onClick = {
-                            pickImageLauncher.launch("image/*")
-                        },
-                        modifier = Modifier.padding(16.dp)
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        Text(stringResource(R.string.add_profile_picture))
-                    }
-                }
+                        var username by remember { mutableStateOf(userProfile.username) }
+                        var email by remember { mutableStateOf(userProfile.email) }
+                        var bio by remember { mutableStateOf(userProfile.bio ?: "") }
 
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    label = { Text(stringResource(id = R.string.username)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    readOnly = true,
-                    label = { Text(stringResource(id = R.string.email)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                OutlinedTextField(
-                    value = bio,
-                    onValueChange = { bio = it },
-                    label = { Text(stringResource(id = R.string.bio)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.weight(1f))
-
-
-                Button(
-                    onClick = {
-                        userProfileState?.let { userProfile ->
-                            profileViewModel.updateUserProfile(
-                                userProfile.copy(
-                                    username = username,
-                                    email = email,
-                                    bio = bio
-                                )
+                        if (userProfile.profilePicture != null) {
+                            Image(
+                                painter = rememberAsyncImagePainter(userProfile.profilePicture),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(200.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .padding(16.dp)
+                                    .clickable {
+                                        pickImageLauncher.launch("image/*")
+                                    },
+                                contentScale = ContentScale.Crop,
                             )
+                        } else {
+                            Button(
+                                onClick = {
+                                    pickImageLauncher.launch("image/*")
+                                },
+                                modifier = Modifier.padding(16.dp)
+                            ) {
+                                Text(stringResource(R.string.add_profile_picture))
+                            }
                         }
-                    },
-                    modifier = Modifier
-                        .padding(16.dp)
-                ) {
-                    Text(stringResource(R.string.save_changes))
-                }
-            } ?: run {
-                Text(stringResource(R.string.profile_not_found))
-            }
 
+                        OutlinedTextField(
+                            value = username,
+                            onValueChange = { username = it },
+                            label = { Text(stringResource(id = R.string.username)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        OutlinedTextField(
+                            value = email,
+                            onValueChange = { email = it },
+                            readOnly = true,
+                            label = { Text(stringResource(id = R.string.email)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+
+                        OutlinedTextField(
+                            value = bio,
+                            onValueChange = { bio = it },
+                            label = { Text(stringResource(id = R.string.bio)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(modifier = Modifier.weight(1f))
+
+                        Button(
+                            onClick = {
+                                profileViewModel.updateUserProfile(
+                                    userProfile.copy(
+                                        username = username,
+                                        email = email,
+                                        bio = bio
+                                    )
+                                )
+                            },
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text(stringResource(R.string.save_changes))
+                        }
+                    }
+                } ?: run {
+                    Text(
+                        stringResource(R.string.profile_not_found),
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+            }
         }
     }
 }

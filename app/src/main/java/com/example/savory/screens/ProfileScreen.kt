@@ -32,24 +32,27 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import com.example.savory.R
 import com.example.savory.viewmodels.ProfileViewModel
 import kotlinx.coroutines.launch
+import org.koin.androidx.compose.getViewModel
 
 @Composable
 fun ProfileScreen(
     navController: NavController,
-    profileViewModel: ProfileViewModel = viewModel()
+    profileViewModel: ProfileViewModel = getViewModel(),
 ) {
+
     val userProfileState by profileViewModel.profileData
     val isLoading by profileViewModel.isLoading
     val coroutineScope = rememberCoroutineScope()
     val successMessage by profileViewModel.successMessage
     val errorMessage by profileViewModel.errorMessage
     val snackbarHostState = remember { SnackbarHostState() }
+    var imageLoading by remember { mutableStateOf(false) }
 
     LaunchedEffect(successMessage) {
         successMessage?.let {
@@ -100,30 +103,39 @@ fun ProfileScreen(
                         var email by remember { mutableStateOf(userProfile.email) }
                         var bio by remember { mutableStateOf(userProfile.bio ?: "") }
 
-                        if (userProfile.profilePicture != null) {
-                            Image(
-                                painter = rememberAsyncImagePainter(userProfile.profilePicture),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(200.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .padding(16.dp)
-                                    .clickable {
-                                        pickImageLauncher.launch("image/*")
-                                    },
-                                contentScale = ContentScale.Crop,
-                            )
-                        } else {
-                            Button(
-                                onClick = {
+                        Box(
+                            modifier = Modifier
+                                .size(200.dp)
+                                .clip(RoundedCornerShape(50))
+                                .clickable {
                                     pickImageLauncher.launch("image/*")
                                 },
-                                modifier = Modifier.padding(16.dp)
-                            ) {
-                                Text(stringResource(R.string.add_profile_picture))
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (userProfile.profilePicture != null) {
+                                val painter = rememberAsyncImagePainter(userProfile.profilePicture)
+                                imageLoading = painter.state is AsyncImagePainter.State.Loading
+
+                                Image(
+                                    painter = painter,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.matchParentSize()
+                                )
+
+                                if (imageLoading) {
+                                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                                }
+                            } else {
+                                Button(
+                                    onClick = {
+                                        pickImageLauncher.launch("image/*")
+                                    },
+                                ) {
+                                    Text(stringResource(R.string.add_profile_picture))
+                                }
                             }
                         }
-
                         OutlinedTextField(
                             value = username,
                             onValueChange = { username = it },

@@ -1,8 +1,11 @@
 package com.example.savory.services
 
+import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import java.util.Date
 
-class AuthService(private val firebaseAuth: FirebaseAuth) {
+class AuthService(private val firebaseAuth: FirebaseAuth, private val db: FirebaseFirestore) {
 
     fun signIn(
         email: String,
@@ -16,6 +19,43 @@ class AuthService(private val firebaseAuth: FirebaseAuth) {
                     onSuccess()
                 } else {
                     task.exception?.let { onFailure(it) }
+                }
+            }
+    }
+
+    fun registerUser(
+        email: String,
+        password: String,
+        username: String,
+        onComplete: (Boolean, String?) -> Unit
+    ) {
+        firebaseAuth.createUserWithEmailAndPassword(email, password)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val user = firebaseAuth.currentUser
+                    user?.let {
+                        val uid = it.uid
+                        val userData = hashMapOf(
+                            "username" to username,
+                            "email" to email,
+                            "followersCount" to 0,
+                            "followingCount" to 0,
+                            "createdAt" to Timestamp(Date()),
+                            "updatedAt" to Timestamp(Date())
+                        )
+                        db.collection("users").document(uid).set(userData)
+                            .addOnCompleteListener { task ->
+                                if (task.isSuccessful) {
+                                    onComplete(true, null)
+                                } else {
+                                    onComplete(false, task.exception?.localizedMessage)
+                                }
+                            }
+                    } ?: run {
+                        onComplete(false, "User is null")
+                    }
+                } else {
+                    onComplete(false, task.exception?.localizedMessage)
                 }
             }
     }

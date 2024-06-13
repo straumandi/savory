@@ -20,17 +20,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.savory.screens.CreateRecipeScreen
 import com.example.savory.screens.HomeScreen
+import com.example.savory.viewmodels.RecipeViewModel
+import org.koin.androidx.compose.getViewModel
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BottomNavigationBar() {
+fun BottomNavigationBar(
+    recipeViewModel: RecipeViewModel = getViewModel()
+) {
 
     // initializing the default selected item
     var selectedItemIndex by rememberSaveable {

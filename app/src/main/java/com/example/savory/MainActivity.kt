@@ -11,6 +11,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.example.savory.ui.theme.SavoryTheme
 import com.google.firebase.auth.FirebaseAuth
+import org.koin.androidx.compose.getViewModel
 
 class MainActivity : ComponentActivity() {
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -31,7 +32,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    BottomNavigationBar()
+                    BottomNavigationBar(
+                        recipeViewModel = getViewModel()
+                    )
                 }
             }
         }

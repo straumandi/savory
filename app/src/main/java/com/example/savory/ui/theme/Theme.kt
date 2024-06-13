@@ -33,19 +33,20 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun SavoryTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = lightColorScheme(
+        primary = Color.Black,
+        secondary = Color.LightGray,
+        tertiary = Color.Gray,
+        background = Color.White,
+        surface = Color.White,
+        onPrimary = Color.White,
+        onSecondary = Color.Black,
+        onTertiary = Color.Black,
+        onBackground = Color.Black,
+        onSurface = Color.Black,
+    )
 
     MaterialTheme(
         colorScheme = colorScheme,

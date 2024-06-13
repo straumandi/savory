@@ -4,6 +4,7 @@ import com.example.savory.services.AuthService
 import com.example.savory.services.RecipeService
 import com.example.savory.viewmodels.LoginViewModel
 import com.example.savory.viewmodels.ProfileViewModel
+import com.example.savory.viewmodels.RecipeDetailViewModel
 import com.example.savory.viewmodels.RecipeViewModel
 import com.example.savory.viewmodels.RegisterViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -20,4 +21,5 @@ val appModule = module {
     viewModel { ProfileViewModel() }
     viewModel { RegisterViewModel(get()) }
     viewModel { RecipeViewModel(get()) }
+    viewModel { RecipeDetailViewModel(get()) }
 }

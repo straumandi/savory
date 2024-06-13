@@ -33,7 +33,8 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     BottomNavigationBar(
-                        recipeViewModel = getViewModel()
+                        recipeViewModel = getViewModel(),
+                        recipeDetailViewModel = getViewModel()
                     )
                 }
             }

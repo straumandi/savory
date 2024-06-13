@@ -5,6 +5,7 @@ import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Date
+import java.util.UUID
 
 class RecipeService(
     private val db: FirebaseFirestore,
@@ -27,8 +28,10 @@ class RecipeService(
     ) {
         val currentUser = firebaseAuth.currentUser
         val authorId = currentUser?.uid ?: ""
+        val recipeId = UUID.randomUUID().toString()
 
         val recipeData = hashMapOf(
+            "recipeId" to recipeId,
             "authorId" to authorId,
             "title" to title,
             "description" to description,
@@ -46,7 +49,8 @@ class RecipeService(
         )
 
         db.collection("recipes")
-            .add(recipeData)
+            .document(recipeId)
+            .set(recipeData)
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { onFailure(it) }
     }
@@ -66,6 +70,17 @@ class RecipeService(
                     }
                 }
                 onSuccess(recipes)
+            }
+            .addOnFailureListener { onFailure(it) }
+    }
+
+    fun getRecipeById(recipeId: String, onSuccess: (Recipe?) -> Unit, onFailure: (Exception) -> Unit) {
+        db.collection("recipes")
+            .whereEqualTo("recipeId", recipeId)
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                val recipe = querySnapshot.documents.firstOrNull()?.toObject(Recipe::class.java)
+                onSuccess(recipe)
             }
             .addOnFailureListener { onFailure(it) }
     }

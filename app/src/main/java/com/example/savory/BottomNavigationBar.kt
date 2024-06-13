@@ -20,13 +20,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.savory.screens.CreateRecipeScreen
 import com.example.savory.screens.HomeScreen
+import com.example.savory.screens.RecipeDetailScreen
+import com.example.savory.viewmodels.RecipeDetailViewModel
 import com.example.savory.viewmodels.RecipeViewModel
 import org.koin.androidx.compose.getViewModel
 
@@ -34,7 +37,8 @@ import org.koin.androidx.compose.getViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomNavigationBar(
-    recipeViewModel: RecipeViewModel = getViewModel()
+    recipeViewModel: RecipeViewModel = getViewModel(),
+    recipeDetailViewModel: RecipeDetailViewModel = getViewModel()
 ) {
 
     // initializing the default selected item
@@ -122,6 +126,9 @@ fun BottomNavigationBar(
             }
             composable(Screens.Profile.route) {
                 ProfileScreen(navController = navController)
+            }
+            composable(Screens.RecipeDetail.route, arguments = listOf(navArgument("recipeId") { type = NavType.StringType })) {
+                RecipeDetailScreen(navController = navController, recipeId = it.arguments?.getString("recipeId") ?: "", viewModel = recipeDetailViewModel)
             }
         }
     }

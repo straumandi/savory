@@ -5,8 +5,11 @@ package com.example.savory
  * that is used to represent a restricted hierarchy of classes,
  * where each subclass is known and predefined.
  */
-sealed class Screens(val route : String) {
+sealed class Screens(val route: String) {
     object Home : Screens("home_route")
     object Profile : Screens("profile_route")
-    object Create : Screens("score_route")
+    object Create : Screens("create_route")
+    object RecipeDetail : Screens("recipe_detail_route/{recipeId}") {
+        fun createRoute(authorId: String?) = "recipe_detail_route/$authorId"
+    }
 }

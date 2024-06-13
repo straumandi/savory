@@ -3,6 +3,7 @@ package com.example.savory.models
 import com.google.firebase.Timestamp
 
 data class Recipe(
+    val recipeId: String? = null,
     val authorId: String? = null,
     val category: String? = null,
     val cookTime: Int? = null,

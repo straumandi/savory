@@ -132,7 +132,7 @@ fun HomeScreen(
                                 .background(Color.White) // Text background for contrast
                                 .padding(horizontal = 4.dp, vertical = 2.dp)
                                 .fillMaxWidth(),
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis, // for long titles
                             style = TextStyle(
                                 color = Color.Black,

@@ -65,7 +65,7 @@ fun BottomNavigationBar(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF004FAB)),
+            .background(Color(android.graphics.Color.BLUE)),
         bottomBar = {
             NavigationBar {
                 //getting the list of bottom navigation items for our data class

@@ -86,7 +86,7 @@ fun HomeScreen(
 
         // Horizontal swipeable filters
         LazyRow(
-            modifier = Modifier.padding(vertical = 8.dp),
+            modifier = Modifier.padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(listOf("Salad", "Breakfast", "Appetizer")) { filter ->
@@ -98,14 +98,15 @@ fun HomeScreen(
 
         // Horizontal swipeable card layout
         LazyRow(
-            modifier = Modifier.padding(vertical = 8.dp).height(300.dp),
+            modifier = Modifier.padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(recipes) { recipe ->
                 Card(
                     modifier = Modifier
-                        .padding(8.dp)
+                        .padding(vertical = 8.dp)
                         .aspectRatio(10f / 15f)
+                        .fillParentMaxWidth(0.92f)
                         .clickable {
                             navController.navigate(Screens.RecipeDetail.createRoute(recipe.recipeId))
                         }

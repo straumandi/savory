@@ -1,7 +1,5 @@
 package com.example.savory
 
-import ProfileScreen
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
@@ -19,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -29,6 +26,8 @@ import androidx.navigation.navArgument
 import com.example.savory.screens.createRecipeScreen.CreateRecipeScreen
 import com.example.savory.screens.homeScreen.HomeScreen
 import com.example.savory.screens.homeScreen.RecipeViewModel
+import com.example.savory.screens.profileEditScreen.ProfileEditScreen
+import com.example.savory.screens.profileScreen.ProfileScreen
 import com.example.savory.screens.recipeDetailScreen.RecipeDetailScreen
 import com.example.savory.screens.recipeDetailScreen.RecipeDetailViewModel
 import org.koin.androidx.compose.getViewModel
@@ -64,10 +63,9 @@ fun BottomNavigationBar(
     // scaffold to hold our bottom navigation Bar
     Scaffold(
         modifier = Modifier
-            .fillMaxSize()
-            .background(Color(android.graphics.Color.BLUE)),
+            .fillMaxSize(),
         bottomBar = {
-            NavigationBar {
+            NavigationBar() {
                 //getting the list of bottom navigation items for our data class
                 BottomNavigationItem().bottomNavigationItems()
                     .forEachIndexed { index, navigationItem ->
@@ -126,6 +124,9 @@ fun BottomNavigationBar(
             }
             composable(Screens.Profile.route) {
                 ProfileScreen(navController = navController)
+            }
+            composable(Screens.ProfileEdit.route) {
+                ProfileEditScreen(navController = navController)
             }
             composable(
                 Screens.RecipeDetail.route,

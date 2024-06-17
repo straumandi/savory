@@ -1,12 +1,12 @@
 package com.example.savory.modules
 
+import com.example.savory.screens.homeScreen.RecipeViewModel
+import com.example.savory.screens.loginScreen.LoginViewModel
+import com.example.savory.screens.profileScreen.ProfileViewModel
+import com.example.savory.screens.recipeDetailScreen.RecipeDetailViewModel
+import com.example.savory.screens.registerScreen.RegisterViewModel
 import com.example.savory.services.AuthService
 import com.example.savory.services.RecipeService
-import com.example.savory.viewmodels.LoginViewModel
-import com.example.savory.viewmodels.ProfileViewModel
-import com.example.savory.viewmodels.RecipeDetailViewModel
-import com.example.savory.viewmodels.RecipeViewModel
-import com.example.savory.viewmodels.RegisterViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import org.koin.androidx.viewmodel.dsl.viewModel

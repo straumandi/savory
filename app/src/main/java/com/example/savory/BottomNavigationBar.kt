@@ -26,11 +26,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.savory.screens.CreateRecipeScreen
-import com.example.savory.screens.HomeScreen
-import com.example.savory.screens.RecipeDetailScreen
-import com.example.savory.viewmodels.RecipeDetailViewModel
-import com.example.savory.viewmodels.RecipeViewModel
+import com.example.savory.screens.createRecipeScreen.CreateRecipeScreen
+import com.example.savory.screens.homeScreen.HomeScreen
+import com.example.savory.screens.homeScreen.RecipeViewModel
+import com.example.savory.screens.recipeDetailScreen.RecipeDetailScreen
+import com.example.savory.screens.recipeDetailScreen.RecipeDetailViewModel
 import org.koin.androidx.compose.getViewModel
 
 
@@ -127,8 +127,15 @@ fun BottomNavigationBar(
             composable(Screens.Profile.route) {
                 ProfileScreen(navController = navController)
             }
-            composable(Screens.RecipeDetail.route, arguments = listOf(navArgument("recipeId") { type = NavType.StringType })) {
-                RecipeDetailScreen(navController = navController, recipeId = it.arguments?.getString("recipeId") ?: "", viewModel = recipeDetailViewModel)
+            composable(
+                Screens.RecipeDetail.route,
+                arguments = listOf(navArgument("recipeId") { type = NavType.StringType })
+            ) {
+                RecipeDetailScreen(
+                    navController = navController,
+                    recipeId = it.arguments?.getString("recipeId") ?: "",
+                    viewModel = recipeDetailViewModel
+                )
             }
         }
     }

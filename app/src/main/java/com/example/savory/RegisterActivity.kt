@@ -6,8 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.example.savory.screens.RegisterScreen
-import com.example.savory.viewmodels.RegisterViewModel
+import com.example.savory.screens.registerScreen.RegisterScreen
+import com.example.savory.screens.registerScreen.RegisterViewModel
 import org.koin.android.ext.android.inject
 
 class RegisterActivity : ComponentActivity() {

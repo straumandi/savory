@@ -1,4 +1,4 @@
-package com.example.savory.screens
+package com.example.savory.screens.homeScreen
 
 import android.content.Context
 import androidx.compose.foundation.background
@@ -38,7 +38,6 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.savory.Screens
-import com.example.savory.viewmodels.RecipeViewModel
 import org.koin.androidx.compose.getViewModel
 
 @Composable

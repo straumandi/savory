@@ -1,4 +1,4 @@
-package com.example.savory.viewmodels
+package com.example.savory.screens.registerScreen
 
 import androidx.lifecycle.ViewModel
 import com.example.savory.services.AuthService

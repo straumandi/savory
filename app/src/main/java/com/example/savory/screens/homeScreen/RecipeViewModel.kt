@@ -1,4 +1,4 @@
-package com.example.savory.viewmodels
+package com.example.savory.screens.homeScreen
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -65,7 +65,7 @@ class RecipeViewModel(
         }
     }
 
-    fun fetchRecipes() {
+    private fun fetchRecipes() {
         isLoading = true
         viewModelScope.launch {
             recipeService.fetchRecipes(

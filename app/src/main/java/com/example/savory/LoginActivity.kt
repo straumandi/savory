@@ -4,8 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.example.savory.screens.LoginScreen
-import com.example.savory.viewmodels.LoginViewModel
+import com.example.savory.screens.loginScreen.LoginScreen
+import com.example.savory.screens.loginScreen.LoginViewModel
 import org.koin.android.ext.android.inject
 
 class LoginActivity : ComponentActivity() {

@@ -1,5 +1,5 @@
 // AuthViewModel.kt
-package com.example.savory.viewmodels
+package com.example.savory.screens.loginScreen
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

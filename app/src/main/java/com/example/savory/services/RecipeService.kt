@@ -4,6 +4,7 @@ import com.example.savory.models.Recipe
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.toObject
 import java.util.Date
 import java.util.UUID
 
@@ -66,14 +67,18 @@ class RecipeService(
             .get()
             .addOnSuccessListener { querySnapshot ->
                 val recipes = querySnapshot.documents.mapNotNull { document ->
-                    document.toObject(Recipe::class.java)
+                    document.toObject<Recipe>()?.copy(recipeId = document.id)
                 }
                 onSuccess(recipes)
             }
             .addOnFailureListener { onFailure(it) }
     }
 
-    fun getRecipeById(recipeId: String, onSuccess: (Recipe?) -> Unit, onFailure: (Exception) -> Unit) {
+    fun getRecipeById(
+        recipeId: String,
+        onSuccess: (Recipe?) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
         db.collection("recipes")
             .document(recipeId)
             .get()

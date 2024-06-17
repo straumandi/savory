@@ -1,4 +1,4 @@
-package com.example.savory.viewmodels
+package com.example.savory.screens.recipeDetailScreen
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

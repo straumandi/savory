@@ -2,8 +2,8 @@ package com.example.savory
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AddCircle
 import androidx.compose.material.icons.outlined.Home
@@ -18,11 +18,11 @@ data class BottomNavigationItem(
     val title: String = "",
     val selectedIcon: ImageVector = Icons.Filled.Home,
     val unselectedIcon: ImageVector = Icons.Outlined.Home,
-    val route : String = "",
+    val route: String = "",
     val hasNews: Boolean = false,
     val badgeCount: Int? = null
 ) {
-    fun bottomNavigationItems() : List<BottomNavigationItem> {
+    fun bottomNavigationItems(): List<BottomNavigationItem> {
         return listOf(
             BottomNavigationItem(
                 title = "Home",

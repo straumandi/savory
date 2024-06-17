@@ -29,6 +29,13 @@ class LoginActivity : ComponentActivity() {
                     startActivity(intent)
                     finish()
                 },
+                onForgotPasswordClicked = { email ->
+                    val intent = Intent(this, ForgotPasswordActivity::class.java).apply {
+                        putExtra("email", email)
+                    }
+                    startActivity(intent)
+                    finish()
+                }
             )
         }
     }

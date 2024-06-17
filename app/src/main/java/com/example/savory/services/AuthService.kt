@@ -59,4 +59,19 @@ class AuthService(private val firebaseAuth: FirebaseAuth, private val db: Fireba
                 }
             }
     }
+
+    fun sendForgotPasswordEmail(
+        email: String,
+        onSuccess: () -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        firebaseAuth.sendPasswordResetEmail(email)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    onSuccess()
+                } else {
+                    onFailure(task.exception!!)
+                }
+            }
+    }
 }

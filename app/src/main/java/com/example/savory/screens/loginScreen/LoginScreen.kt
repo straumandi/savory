@@ -33,6 +33,7 @@ import com.example.savory.R
 fun LoginScreen(
     onLogin: (String, String) -> Unit,
     onRegisterClicked: () -> Unit,
+    onForgotPasswordClicked: (String) -> Unit,
     isLoading: Boolean,
     errorMessage: String? = null
 ) {
@@ -101,6 +102,15 @@ fun LoginScreen(
             text = stringResource(id = R.string.sign_up_here),
             modifier = Modifier
                 .clickable(onClick = onRegisterClicked)
+                .padding(top = 8.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.secondary
+        )
+
+        Text(
+            text = stringResource(R.string.forgot_password_click_here),
+            modifier = Modifier
+                .clickable(onClick = { onForgotPasswordClicked(email) })
                 .padding(top = 8.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary

@@ -22,4 +22,7 @@
     <string name="profile_not_found">Profile not found</string>
     <string name="add_profile_picture">Add Profile Picture</string>
     <string name="log_out">Log out</string>
+    <string name="reset_password">Reset Password</string>
+    <string name="forgot_password">Forgot password</string>
+    <string name="forgot_password_click_here">Forgot password? Click here!</string>
 </resources>

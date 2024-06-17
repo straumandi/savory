@@ -3,19 +3,37 @@ package com.example.savory.models
 import com.google.firebase.Timestamp
 
 data class Recipe(
-    val recipeId: String? = null,
-    val authorId: String? = null,
-    val category: String? = null,
-    val cookTime: Int? = null,
-    val createdAt: Timestamp? = null,
-    val description: String? = null,
-    val favoritesCount: Int? = null,
-    val imageUrl: String? = null,
-    val ingredients: List<String>? = null,
-    val instructions: List<String>? = null,
-    val prepTime: Int? = null,
-    val servings: Int? = null,
-    val tags: List<String>? = null,
-    val title: String? = null,
-    val updatedAt: Timestamp? = null
-)
+    val recipeId: String,
+    val authorId: String,
+    val category: String,
+    val cookTime: Int,
+    val createdAt: Timestamp,
+    val description: String,
+    val favoritesCount: Int,
+    val imageUrl: String,
+    val ingredients: List<String>,
+    val instructions: List<String>,
+    val prepTime: Int,
+    val servings: Int,
+    val tags: List<String>,
+    val title: String,
+    val updatedAt: Timestamp
+) {
+    constructor() : this(
+        recipeId = "",
+        authorId = "",
+        category = "",
+        cookTime = 0,
+        createdAt = Timestamp.now(),
+        description = "",
+        favoritesCount = 0,
+        imageUrl = "",
+        ingredients = emptyList(),
+        instructions = emptyList(),
+        prepTime = 0,
+        servings = 0,
+        tags = emptyList(),
+        title = "",
+        updatedAt = Timestamp.now()
+    )
+}

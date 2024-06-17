@@ -1,5 +1,6 @@
 package com.example.savory.viewmodels
 
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,7 +20,12 @@ class RecipeViewModel(
 ) : ViewModel() {
     var isLoading by mutableStateOf(false)
     var errorMessage by mutableStateOf<String?>(null)
-    var recipes by mutableStateOf<List<Recipe>>(emptyList())
+    private val _recipes = mutableStateOf<List<Recipe>>(emptyList())
+    var recipes: State<List<Recipe>> = _recipes
+
+    init {
+        fetchRecipes()
+    }
 
     fun createRecipe(
         title: String,
@@ -65,7 +71,7 @@ class RecipeViewModel(
             recipeService.fetchRecipes(
                 onSuccess = {
                     isLoading = false
-                    recipes = it
+                    _recipes.value = it
                 },
                 onFailure = {
                     isLoading = false

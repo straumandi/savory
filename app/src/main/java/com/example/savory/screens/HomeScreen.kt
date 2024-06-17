@@ -1,7 +1,6 @@
 package com.example.savory.screens
 
 import android.content.Context
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -22,7 +20,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,29 +38,18 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.savory.Screens
-import com.example.savory.models.Recipe
-import com.example.savory.services.RecipeService
-import org.koin.androidx.compose.get
+import com.example.savory.viewmodels.RecipeViewModel
+import org.koin.androidx.compose.getViewModel
 
 @Composable
 fun HomeScreen(
     navController: NavController,
     context: Context = LocalContext.current,
-    recipeService: RecipeService = get()
+    recipeViewModel: RecipeViewModel = getViewModel()
 ) {
     var searchText by remember { mutableStateOf(TextFieldValue("")) }
-    var recipes by remember { mutableStateOf(emptyList<Recipe>()) }
+    val recipes by recipeViewModel.recipes
 
-    LaunchedEffect(Unit) {
-        recipeService.fetchRecipes(
-            onSuccess = { fetchedRecipes ->
-                recipes = fetchedRecipes
-            },
-            onFailure = { exception ->
-                // TODO: show an error message
-            }
-        )
-    }
     Column {
         // Search Bar
         BasicTextField(

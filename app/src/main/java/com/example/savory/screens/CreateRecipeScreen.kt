@@ -148,7 +148,7 @@ fun CreateRecipeScreen(
                     // TODO: ADD recipe saving logic here
 
                     Toast.makeText(context, "Recipe Created", Toast.LENGTH_SHORT).show()
-                    navController.navigate("home")
+                    //navController.navigate("home")
                 } else {
                     Toast.makeText(context, "Please fill in all fields", Toast.LENGTH_SHORT).show()
                 }

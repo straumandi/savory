@@ -30,27 +30,30 @@ class RecipeService(
         val authorId = currentUser?.uid ?: ""
         val recipeId = UUID.randomUUID().toString()
 
-        val recipeData = hashMapOf(
-            "recipeId" to recipeId,
-            "authorId" to authorId,
-            "title" to title,
-            "description" to description,
-            "category" to category,
-            "prepTime" to prepTime,
-            "cookTime" to cookTime,
-            "servings" to servings,
-            "ingredients" to ingredients,
-            "instructions" to instructions,
-            "tags" to tags,
-            "imageUrl" to imageUrl,
-            "favoritesCount" to 0,
-            "createdAt" to Timestamp(Date()),
-            "updatedAt" to Timestamp(Date())
+        // Provide a default value for imageUrl if it is null
+        val nonNullImageUrl = imageUrl ?: ""
+
+        val recipe = Recipe(
+            recipeId = recipeId,
+            authorId = authorId,
+            title = title,
+            description = description,
+            category = category,
+            prepTime = prepTime,
+            cookTime = cookTime,
+            servings = servings,
+            ingredients = ingredients,
+            instructions = instructions,
+            tags = tags,
+            imageUrl = nonNullImageUrl,
+            favoritesCount = 0,
+            createdAt = Timestamp(Date()),
+            updatedAt = Timestamp(Date())
         )
 
         db.collection("recipes")
             .document(recipeId)
-            .set(recipeData)
+            .set(recipe)
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { onFailure(it) }
     }
@@ -62,12 +65,8 @@ class RecipeService(
         db.collection("recipes")
             .get()
             .addOnSuccessListener { querySnapshot ->
-                val recipes = mutableListOf<Recipe>()
-                for (document in querySnapshot.documents) {
-                    val recipe = document.toObject(Recipe::class.java)
-                    if (recipe != null) {
-                        recipes.add(recipe)
-                    }
+                val recipes = querySnapshot.documents.mapNotNull { document ->
+                    document.toObject(Recipe::class.java)
                 }
                 onSuccess(recipes)
             }
@@ -76,10 +75,10 @@ class RecipeService(
 
     fun getRecipeById(recipeId: String, onSuccess: (Recipe?) -> Unit, onFailure: (Exception) -> Unit) {
         db.collection("recipes")
-            .whereEqualTo("recipeId", recipeId)
+            .document(recipeId)
             .get()
-            .addOnSuccessListener { querySnapshot ->
-                val recipe = querySnapshot.documents.firstOrNull()?.toObject(Recipe::class.java)
+            .addOnSuccessListener { documentSnapshot ->
+                val recipe = documentSnapshot.toObject(Recipe::class.java)
                 onSuccess(recipe)
             }
             .addOnFailureListener { onFailure(it) }

@@ -22,4 +22,9 @@
     <string name="profile_not_found">Profile not found</string>
     <string name="add_profile_picture">Add Profile Picture</string>
     <string name="log_out">Log out</string>
+    <string name="no_bio">No bio</string>
+    <string name="followers">Followers</string>
+    <string name="following">Following</string>
+    <string name="profile">Profile</string>
+    <string name="edit_profile">Edit Profile</string>
 </resources>

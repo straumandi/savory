@@ -1,6 +1,5 @@
 package com.example.savory
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,8 +17,6 @@ class ForgotPasswordActivity : ComponentActivity() {
             ForgotPasswordScreen(
                 onPasswordReset = { email ->
                     forgotPasswordViewModel.forgotPassword(email) {
-                        val intent = Intent(this, LoginActivity::class.java)
-                        startActivity(intent)
                         finish()
                     }
                 },

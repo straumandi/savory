@@ -34,7 +34,6 @@ class LoginActivity : ComponentActivity() {
                         putExtra("email", email)
                     }
                     startActivity(intent)
-                    finish()
                 }
             )
         }

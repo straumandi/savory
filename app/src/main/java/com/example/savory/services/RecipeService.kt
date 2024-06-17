@@ -64,14 +64,16 @@ class RecipeService(
         onFailure: (Exception) -> Unit
     ) {
         db.collection("recipes")
-            .get()
-            .addOnSuccessListener { querySnapshot ->
-                val recipes = querySnapshot.documents.mapNotNull { document ->
-                    document.toObject<Recipe>()?.copy(recipeId = document.id)
+            .addSnapshotListener { snapshot, exception ->
+                if (exception != null) {
+                    onFailure(exception)
+                    return@addSnapshotListener
                 }
+                val recipes = snapshot?.documents?.mapNotNull { document ->
+                    document.toObject<Recipe>()?.copy(recipeId = document.id)
+                } ?: emptyList()
                 onSuccess(recipes)
             }
-            .addOnFailureListener { onFailure(it) }
     }
 
     fun getRecipeById(

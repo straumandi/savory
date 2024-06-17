@@ -230,7 +230,8 @@ fun CreateRecipeScreen(
                             tags = tags.split(",").map { it.trim() },
                             onSuccess = {
                                 Toast.makeText(context, "Recipe Created", Toast.LENGTH_SHORT).show()
-                                navController.navigate("home_route")
+
+                                navController.popBackStack()
                             },
                             onFailure = { exception ->
                                 Toast.makeText(context, exception.message, Toast.LENGTH_SHORT)

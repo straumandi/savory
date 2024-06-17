@@ -76,4 +76,23 @@ class RecipeService(
             }
             .addOnFailureListener { onFailure(it) }
     }
+
+    fun fetchCategories(
+        onSuccess: (List<String>) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        db.collection("recipes")
+            .addSnapshotListener(
+                { snapshot, exception ->
+                    if (exception != null) {
+                        onFailure(exception)
+                        return@addSnapshotListener
+                    }
+                    val categories = snapshot?.documents?.mapNotNull { document ->
+                        document.getString("category")
+                    } ?: emptyList()
+                    onSuccess(categories)
+                })
+
+    }
 }

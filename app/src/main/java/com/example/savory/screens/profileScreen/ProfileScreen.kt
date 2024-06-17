@@ -36,7 +36,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import com.example.savory.R
-import com.example.savory.viewmodels.ProfileViewModel
+import com.example.savory.screens.profileScreen.ProfileViewModel
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.getViewModel
 

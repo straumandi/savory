@@ -1,4 +1,4 @@
-package com.example.savory.screens
+package com.example.savory.screens.loginScreen
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,16 +30,15 @@ import androidx.compose.ui.unit.dp
 import com.example.savory.R
 
 @Composable
-fun RegisterScreen(
-    onRegister: (String, String, String) -> Unit,
-    onLoginClicked: () -> Unit,
+fun LoginScreen(
+    onLogin: (String, String) -> Unit,
+    onRegisterClicked: () -> Unit,
     isLoading: Boolean,
     errorMessage: String? = null
 ) {
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var userName by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
     Column(
@@ -50,7 +49,7 @@ fun RegisterScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            stringResource(id = R.string.register),
+            stringResource(id = R.string.login),
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -62,15 +61,6 @@ fun RegisterScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 16.dp)
-        )
-
-        OutlinedTextField(
-            value = userName,
-            onValueChange = { userName = it },
-            label = { Text(stringResource(id = R.string.username)) },
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
         )
 
         OutlinedTextField(
@@ -95,7 +85,7 @@ fun RegisterScreen(
 
 
         Button(
-            onClick = { if (!isLoading) onRegister(email, userName, password) },
+            onClick = { if (!isLoading) onLogin(email, password) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 16.dp)
@@ -103,14 +93,14 @@ fun RegisterScreen(
             if (isLoading) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.surface)
             } else {
-                Text(stringResource(id = R.string.register))
+                Text(stringResource(id = R.string.login))
             }
         }
 
         Text(
-            text = stringResource(id = R.string.already_registered_sign_in_here),
+            text = stringResource(id = R.string.sign_up_here),
             modifier = Modifier
-                .clickable(onClick = onLoginClicked)
+                .clickable(onClick = onRegisterClicked)
                 .padding(top = 8.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary
@@ -124,6 +114,5 @@ fun RegisterScreen(
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
-
     }
 }

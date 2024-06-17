@@ -21,16 +21,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.savory.screens.CreateRecipeScreen
-import com.example.savory.screens.HomeScreen
+import androidx.navigation.navArgument
+import com.example.savory.screens.createRecipeScreen.CreateRecipeScreen
+import com.example.savory.screens.homeScreen.HomeScreen
+import com.example.savory.screens.homeScreen.RecipeViewModel
+import com.example.savory.screens.recipeDetailScreen.RecipeDetailScreen
+import com.example.savory.screens.recipeDetailScreen.RecipeDetailViewModel
+import org.koin.androidx.compose.getViewModel
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BottomNavigationBar() {
+fun BottomNavigationBar(
+    recipeViewModel: RecipeViewModel = getViewModel(),
+    recipeDetailViewModel: RecipeDetailViewModel = getViewModel()
+) {
 
     // initializing the default selected item
     var selectedItemIndex by rememberSaveable {
@@ -56,7 +65,7 @@ fun BottomNavigationBar() {
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF004FAB)),
+            .background(Color(android.graphics.Color.BLUE)),
         bottomBar = {
             NavigationBar {
                 //getting the list of bottom navigation items for our data class
@@ -117,6 +126,16 @@ fun BottomNavigationBar() {
             }
             composable(Screens.Profile.route) {
                 ProfileScreen(navController = navController)
+            }
+            composable(
+                Screens.RecipeDetail.route,
+                arguments = listOf(navArgument("recipeId") { type = NavType.StringType })
+            ) {
+                RecipeDetailScreen(
+                    navController = navController,
+                    recipeId = it.arguments?.getString("recipeId") ?: "",
+                    viewModel = recipeDetailViewModel
+                )
             }
         }
     }

@@ -72,6 +72,7 @@ dependencies {
     implementation(libs.firebase.storage.ktx)
     implementation(libs.accompanist.permissions)
     implementation(libs.accompanist.insets)
+    implementation(libs.androidx.runtime.livedata)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

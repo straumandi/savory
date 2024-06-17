@@ -1,4 +1,4 @@
-package com.example.savory.viewmodels
+package com.example.savory.screens.profileScreen
 
 import android.net.Uri
 import androidx.compose.runtime.State

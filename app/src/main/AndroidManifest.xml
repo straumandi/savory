@@ -39,6 +39,10 @@
             android:name=".LoginActivity"
             android:exported="true"
             android:theme="@style/Theme.Savory" />
+        <activity
+            android:name=".ForgotPasswordActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Savory" />
     </application>
 
 </manifest>

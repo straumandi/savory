@@ -1,5 +1,6 @@
 package com.example.savory.screens.homeScreen
 
+import RecipeViewModel
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,6 +49,7 @@ fun HomeScreen(
 ) {
     var searchText by remember { mutableStateOf(TextFieldValue("")) }
     val recipes by recipeViewModel.recipes
+    val categories by recipeViewModel.categories
 
     Column {
         // Search Bar
@@ -74,8 +76,8 @@ fun HomeScreen(
             modifier = Modifier.padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(listOf("Salad", "Breakfast", "Appetizer")) { filter ->
-                Button(onClick = { /* TODO: Handle filter click */ }) {
+            items(categories) { filter ->
+                Button(onClick = { recipeViewModel.filterRecipes(filter) }) {
                     Text(filter)
                 }
             }
@@ -130,6 +132,5 @@ fun HomeScreen(
                 }
             }
         }
-
     }
 }

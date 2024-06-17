@@ -1,5 +1,6 @@
 package com.example.savory
 
+import RecipeViewModel
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
@@ -25,7 +26,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.savory.screens.createRecipeScreen.CreateRecipeScreen
 import com.example.savory.screens.homeScreen.HomeScreen
-import com.example.savory.screens.homeScreen.RecipeViewModel
 import com.example.savory.screens.profileEditScreen.ProfileEditScreen
 import com.example.savory.screens.profileScreen.ProfileScreen
 import com.example.savory.screens.recipeDetailScreen.RecipeDetailScreen

@@ -1,5 +1,3 @@
-package com.example.savory.screens.homeScreen
-
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +21,11 @@ class RecipeViewModel(
     private val _recipes = mutableStateOf<List<Recipe>>(emptyList())
     var recipes: State<List<Recipe>> = _recipes
 
+    private val allRecipes = mutableListOf<Recipe>()
+
+    private val _categories = mutableStateOf<List<String>>(emptyList())
+    val categories: State<List<String>> = _categories
+
     init {
         fetchRecipes()
     }
@@ -33,7 +36,10 @@ class RecipeViewModel(
             recipeService.fetchRecipes(
                 onSuccess = {
                     isLoading = false
+                    allRecipes.clear()
+                    allRecipes.addAll(it)
                     _recipes.value = it
+                    updateCategories()
                 },
                 onFailure = {
                     isLoading = false
@@ -42,4 +48,18 @@ class RecipeViewModel(
             )
         }
     }
+
+    private fun updateCategories() {
+        val allCategories = allRecipes.map { it.category }.distinct()
+        _categories.value = listOf("All") + allCategories
+    }
+
+    fun filterRecipes(category: String) {
+        _recipes.value = if (category == "All" || category.isEmpty()) {
+            allRecipes
+        } else {
+            allRecipes.filter { it.category == category }
+        }
+    }
 }
+

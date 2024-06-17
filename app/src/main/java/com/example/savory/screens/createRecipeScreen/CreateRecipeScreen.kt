@@ -213,7 +213,6 @@ fun CreateRecipeScreen(
                     .padding(horizontal = 16.dp)
                     .align(Alignment.CenterHorizontally),
                 onClick = {
-                    // Simple validation
                     if (
                         title.isNotBlank() && description.isNotBlank() && ingredients.isNotBlank() &&
                         instructions.isNotBlank() && category.isNotBlank() && prepTime.isNotBlank() &&
@@ -231,7 +230,7 @@ fun CreateRecipeScreen(
                             tags = tags.split(",").map { it.trim() },
                             onSuccess = {
                                 Toast.makeText(context, "Recipe Created", Toast.LENGTH_SHORT).show()
-                                // navController.navigate("home")
+                                navController.navigate("home_route")
                             },
                             onFailure = { exception ->
                                 Toast.makeText(context, exception.message, Toast.LENGTH_SHORT)

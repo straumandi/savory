@@ -27,44 +27,6 @@ class RecipeViewModel(
         fetchRecipes()
     }
 
-    fun createRecipe(
-        title: String,
-        description: String,
-        category: String,
-        prepTime: Int,
-        cookTime: Int,
-        servings: Int,
-        ingredients: List<String>,
-        instructions: List<String>,
-        tags: List<String>,
-        imageUrl: String?,
-        onSuccess: () -> Unit
-    ) {
-        isLoading = true
-        viewModelScope.launch {
-            recipeService.createRecipe(
-                title,
-                description,
-                category,
-                prepTime,
-                cookTime,
-                servings,
-                ingredients,
-                instructions,
-                tags,
-                imageUrl,
-                onSuccess = {
-                    isLoading = false
-                    onSuccess()
-                },
-                onFailure = {
-                    isLoading = false
-                    errorMessage = it.localizedMessage
-                }
-            )
-        }
-    }
-
     private fun fetchRecipes() {
         isLoading = true
         viewModelScope.launch {

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
+import com.example.savory.models.Recipe
 import org.koin.androidx.compose.getViewModel
 
 @Composable
@@ -218,7 +219,8 @@ fun CreateRecipeScreen(
                         instructions.isNotBlank() && category.isNotBlank() && prepTime.isNotBlank() &&
                         cookTime.isNotBlank() && servings.isNotBlank()
                     ) {
-                        createRecipeViewModel.createRecipe(
+                        var recipe = Recipe()
+                        recipe = recipe.copy(
                             title = title,
                             description = description,
                             category = category,
@@ -228,6 +230,9 @@ fun CreateRecipeScreen(
                             ingredients = ingredients.split(",").map { it.trim() },
                             instructions = instructions.split(",").map { it.trim() },
                             tags = tags.split(",").map { it.trim() },
+                        )
+                        createRecipeViewModel.createRecipe(
+                            recipe = recipe,
                             onSuccess = {
                                 Toast.makeText(context, "Recipe Created", Toast.LENGTH_SHORT).show()
 

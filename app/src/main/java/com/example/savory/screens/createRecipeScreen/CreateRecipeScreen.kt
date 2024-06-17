@@ -2,32 +2,55 @@ package com.example.savory.screens.createRecipeScreen
 
 import android.content.Context
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import coil.compose.AsyncImagePainter
+import coil.compose.rememberAsyncImagePainter
+import org.koin.androidx.compose.getViewModel
 
 @Composable
 fun CreateRecipeScreen(
     navController: NavController,
-    context: Context = LocalContext.current
+    context: Context = LocalContext.current,
+    createRecipeViewModel: CreateRecipeViewModel = getViewModel()
 ) {
+    val imageUriState = createRecipeViewModel.imageUriState
+    val isUploadingImage = createRecipeViewModel.isUploadingImage.collectAsState(initial = false)
+    val errorMessage = createRecipeViewModel.errorMessage.collectAsState(initial = null)
+
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var ingredients by remember { mutableStateOf("") }
@@ -37,135 +60,192 @@ fun CreateRecipeScreen(
     var prepTime by remember { mutableStateOf("") }
     var cookTime by remember { mutableStateOf("") }
     var servings by remember { mutableStateOf("") }
-    var imageUrl by remember { mutableStateOf("") }
 
-    Column(
+    val pickImageLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        createRecipeViewModel.updateImageUri(uri)
+    }
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // Title Input
-        TextField(
-            value = title,
-            onValueChange = { title = it },
-            label = { Text("Title") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Description Input
-        TextField(
-            value = description,
-            onValueChange = { description = it },
-            label = { Text("Description") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Ingredients Input
-        TextField(
-            value = ingredients,
-            onValueChange = { ingredients = it },
-            label = { Text("Ingredients (comma separated)") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Instructions Input
-        TextField(
-            value = instructions,
-            onValueChange = { instructions = it },
-            label = { Text("Instructions (comma separated)") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Category Input
-        TextField(
-            value = category,
-            onValueChange = { category = it },
-            label = { Text("Category") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Tags Input
-        TextField(
-            value = tags,
-            onValueChange = { tags = it },
-            label = { Text("Tags (comma separated)") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Prep Time Input
-        TextField(
-            value = prepTime,
-            onValueChange = { prepTime = it },
-            label = { Text("Prep Time (minutes)") },
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Cook Time Input
-        TextField(
-            value = cookTime,
-            onValueChange = { cookTime = it },
-            label = { Text("Cook Time (minutes)") },
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Servings Input
-        TextField(
-            value = servings,
-            onValueChange = { servings = it },
-            label = { Text("Servings") },
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Image URL Input
-        TextField(
-            value = imageUrl,
-            onValueChange = { imageUrl = it },
-            label = { Text("Image URL") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Submit Button
-        Button(
-            onClick = {
-                // Simple validation
-                if (title.isNotBlank() && description.isNotBlank() && ingredients.isNotBlank() && instructions.isNotBlank() &&
-                    category.isNotBlank() && prepTime.isNotBlank() && cookTime.isNotBlank() && servings.isNotBlank() && imageUrl.isNotBlank()
-                ) {
-
-                    // TODO: ADD recipe saving logic here
-
-                    Toast.makeText(context, "Recipe Created", Toast.LENGTH_SHORT).show()
-                    //navController.navigate("home")
-                } else {
-                    Toast.makeText(context, "Please fill in all fields", Toast.LENGTH_SHORT).show()
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
         ) {
-            Text("Submit Recipe")
+            Text(
+                text = "Create Recipe",
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+
+            OutlinedButton(
+                onClick = { pickImageLauncher.launch("image/*") },
+                modifier = Modifier
+                    .size(150.dp)
+                    .clip(CircleShape)
+                    .align(Alignment.CenterHorizontally)
+            ) {
+                if (imageUriState.value != null) {
+                    val painter = rememberAsyncImagePainter(imageUriState.value)
+                    val isLoading = painter.state is AsyncImagePainter.State.Loading
+
+                    Image(
+                        painter = painter,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
+
+                    if (isLoading) {
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterVertically))
+                    }
+                } else {
+                    Text("Select Image")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                label = { Text("Title") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text("Description") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = ingredients,
+                onValueChange = { ingredients = it },
+                label = { Text("Ingredients (comma separated)") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = instructions,
+                onValueChange = { instructions = it },
+                label = { Text("Instructions (comma separated)") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = category,
+                onValueChange = { category = it },
+                label = { Text("Category") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = tags,
+                onValueChange = { tags = it },
+                label = { Text("Tags (comma separated)") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = prepTime,
+                onValueChange = { prepTime = it },
+                label = { Text("Prep Time (minutes)") },
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = cookTime,
+                onValueChange = { cookTime = it },
+                label = { Text("Cook Time (minutes)") },
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = servings,
+                onValueChange = { servings = it },
+                label = { Text("Servings") },
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(CircleShape)
+                    .padding(vertical = 8.dp)
+                    .height(50.dp)
+                    .padding(horizontal = 16.dp)
+                    .align(Alignment.CenterHorizontally),
+                onClick = {
+                    // Simple validation
+                    if (
+                        title.isNotBlank() && description.isNotBlank() && ingredients.isNotBlank() &&
+                        instructions.isNotBlank() && category.isNotBlank() && prepTime.isNotBlank() &&
+                        cookTime.isNotBlank() && servings.isNotBlank()
+                    ) {
+                        createRecipeViewModel.createRecipe(
+                            title = title,
+                            description = description,
+                            category = category,
+                            prepTime = prepTime.toIntOrNull() ?: 0,
+                            cookTime = cookTime.toIntOrNull() ?: 0,
+                            servings = servings.toIntOrNull() ?: 0,
+                            ingredients = ingredients.split(",").map { it.trim() },
+                            instructions = instructions.split(",").map { it.trim() },
+                            tags = tags.split(",").map { it.trim() },
+                            onSuccess = {
+                                Toast.makeText(context, "Recipe Created", Toast.LENGTH_SHORT).show()
+                                // navController.navigate("home")
+                            },
+                            onFailure = { exception ->
+                                Toast.makeText(context, exception.message, Toast.LENGTH_SHORT)
+                                    .show()
+                            }
+                        )
+                    } else {
+                        Toast.makeText(context, "Please fill in all fields.", Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                },
+            ) {
+                Text("Submit Recipe")
+            }
         }
     }
 }

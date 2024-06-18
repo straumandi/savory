@@ -99,6 +99,9 @@ fun ProfileScreen(
                 userProfileState?.let { userProfile ->
                     ProfileContent(userProfile, onLogOut = {
                         profileViewModel.logout()
+                        navController.navigate(Screens.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
                     })
                 } ?: run {
                     Text(

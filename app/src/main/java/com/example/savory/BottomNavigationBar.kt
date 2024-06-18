@@ -40,6 +40,7 @@ fun BottomNavigationBar() {
     var selectedItemIndex by rememberSaveable { mutableStateOf(0) }
     val navController = rememberNavController()
     val authService = get<AuthService>()
+    val splashLoaded = rememberSaveable { mutableStateOf(false) }
 
     fun checkUserStatusAndNavigate() {
         if (!authService.isLoggedIn.value) {
@@ -51,10 +52,6 @@ fun BottomNavigationBar() {
                 popUpTo(0) { inclusive = true }
             }
         }
-    }
-
-    LaunchedEffect(authService.isLoggedIn.value) {
-        checkUserStatusAndNavigate()
     }
 
     LaunchedEffect(navController) {
@@ -69,7 +66,7 @@ fun BottomNavigationBar() {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            if (authService.isLoggedIn.value)
+            if (authService.isLoggedIn.value && splashLoaded.value)
                 NavigationBar {
                     BottomNavigationItem().bottomNavigationItems()
                         .forEachIndexed { index, navigationItem ->
@@ -117,6 +114,7 @@ fun BottomNavigationBar() {
             composable(Screens.Splash.route) {
                 SplashScreen {
                     checkUserStatusAndNavigate()
+                    splashLoaded.value = true
                 }
             }
             composable(Screens.Login.route) { LoginScreen(navController = navController) }

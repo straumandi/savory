@@ -19,6 +19,8 @@ class RegisterViewModel(private val authService: AuthService) : ViewModel() {
             _isLoading.value = false
             if (!success) {
                 _errorMessage.value = error
+            } else {
+                onSuccess()
             }
         }
     }

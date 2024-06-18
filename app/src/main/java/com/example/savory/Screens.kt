@@ -17,4 +17,5 @@ sealed class Screens(val route: String) {
     object Login : Screens("login_route")
     object Register : Screens("register_route")
     object ForgotPassword : Screens("forgot_password_route")
+    object Splash : Screens("splash_route")
 }

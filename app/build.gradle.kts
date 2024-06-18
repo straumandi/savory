@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.accompanist.permissions)
     implementation(libs.accompanist.insets)
     implementation(libs.androidx.runtime.livedata)
+    implementation("com.airbnb.android:lottie-compose:6.4.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -32,28 +31,30 @@ import com.example.savory.screens.profileEditScreen.ProfileEditScreen
 import com.example.savory.screens.profileScreen.ProfileScreen
 import com.example.savory.screens.recipeDetailScreen.RecipeDetailScreen
 import com.example.savory.screens.registerScreen.RegisterScreen
-import com.google.firebase.auth.FirebaseAuth
+import com.example.savory.services.AuthService
+import org.koin.androidx.compose.get
 
 
 @Composable
 fun BottomNavigationBar() {
     var selectedItemIndex by rememberSaveable { mutableStateOf(0) }
     val navController = rememberNavController()
-    val isBottomBarVisible = remember { mutableStateOf(false) }
-    val auth = FirebaseAuth.getInstance()
+    val authService = get<AuthService>()
 
     fun checkUserStatusAndNavigate() {
-        if (auth.currentUser == null) {
-            isBottomBarVisible.value = false
+        if (!authService.isLoggedIn.value) {
             navController.navigate(Screens.Login.route) {
                 popUpTo(0) { inclusive = true }
             }
         } else {
-            isBottomBarVisible.value = true
             navController.navigate(Screens.Home.route) {
                 popUpTo(0) { inclusive = true }
             }
         }
+    }
+
+    LaunchedEffect(authService.isLoggedIn.value) {
+        checkUserStatusAndNavigate()
     }
 
     LaunchedEffect(navController) {
@@ -65,16 +66,11 @@ fun BottomNavigationBar() {
             }
         }
     }
-
-    LaunchedEffect(auth) {
-        checkUserStatusAndNavigate()
-    }
-
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            if (isBottomBarVisible.value)
-                NavigationBar() {
+            if (authService.isLoggedIn.value)
+                NavigationBar {
                     BottomNavigationItem().bottomNavigationItems()
                         .forEachIndexed { index, navigationItem ->
                             NavigationBarItem(

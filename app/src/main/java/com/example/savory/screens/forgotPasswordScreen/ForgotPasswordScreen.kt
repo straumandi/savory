@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.savory.R
+import com.example.savory.Screens
 import org.koin.androidx.compose.getViewModel
 
 @Composable
@@ -56,7 +57,9 @@ fun ForgotPasswordScreen(
         Button(
             onClick = {
                 viewModel.forgotPassword(currentEmail) {
-                    navController.popBackStack()
+                    navController.navigate(Screens.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
                 }
             },
             modifier = Modifier

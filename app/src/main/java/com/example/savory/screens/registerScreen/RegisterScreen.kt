@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.savory.R
+import com.example.savory.Screens
 import org.koin.androidx.compose.getViewModel
 
 @Composable
@@ -100,7 +101,9 @@ fun RegisterScreen(
             onClick = {
                 if (!isLoading.value) {
                     viewModel.registerUser(email, password, userName) {
-                        navController.popBackStack()
+                        navController.navigate(Screens.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
                     }
                 }
             },
@@ -119,7 +122,9 @@ fun RegisterScreen(
             text = stringResource(id = R.string.already_registered_sign_in_here),
             modifier = Modifier
                 .clickable(onClick = {
-                    navController.popBackStack()
+                    navController.navigate(Screens.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
                 })
                 .padding(top = 8.dp),
             style = MaterialTheme.typography.bodySmall,

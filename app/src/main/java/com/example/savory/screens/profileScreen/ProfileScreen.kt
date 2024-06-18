@@ -15,6 +15,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,9 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,7 +58,6 @@ fun ProfileScreen(
     val successMessage by profileViewModel.successMessage
     val errorMessage by profileViewModel.errorMessage
     val snackbarHostState = remember { SnackbarHostState() }
-    var imageLoading by remember { mutableStateOf(false) }
 
     LaunchedEffect(successMessage) {
         successMessage?.let {
@@ -98,7 +97,9 @@ fun ProfileScreen(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 userProfileState?.let { userProfile ->
-                    ProfileContent(userProfile, imageLoading)
+                    ProfileContent(userProfile, onLogOut = {
+                        profileViewModel.logout()
+                    })
                 } ?: run {
                     Text(
                         stringResource(R.string.profile_not_found),
@@ -111,22 +112,41 @@ fun ProfileScreen(
 }
 
 @Composable
-fun ProfileContent(userProfile: UserProfile, imageLoading: Boolean) {
-    Column(
+fun ProfileContent(userProfile: UserProfile, onLogOut: () -> Unit = {}) {
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top
+            .padding(16.dp)
     ) {
-        ProfilePicture(userProfile.profilePicture, imageLoading)
-        Spacer(modifier = Modifier.size(16.dp))
-        ProfileDetails(userProfile)
+        Column(
+            modifier = Modifier
+                .fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
+        ) {
+            ProfilePicture(userProfile.profilePicture)
+            Spacer(modifier = Modifier.size(16.dp))
+            ProfileDetails(userProfile)
+        }
+        Button(
+            onClick = {
+                onLogOut()
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Red,
+                contentColor = Color.White,
+            ),
+        ) {
+            Text(text = stringResource(R.string.log_out))
+        }
     }
 }
 
 @Composable
-fun ProfilePicture(profilePicture: String?, imageLoading: Boolean) {
+fun ProfilePicture(profilePicture: String?) {
     Box(
         modifier = Modifier
             .size(150.dp)

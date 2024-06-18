@@ -74,4 +74,8 @@ class AuthService(private val firebaseAuth: FirebaseAuth, private val db: Fireba
                 }
             }
     }
+
+    fun isUserLoggedIn(): Boolean {
+        return firebaseAuth.currentUser != null
+    }
 }

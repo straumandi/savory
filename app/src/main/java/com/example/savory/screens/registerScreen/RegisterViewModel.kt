@@ -13,7 +13,7 @@ class RegisterViewModel(private val authService: AuthService) : ViewModel() {
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> get() = _errorMessage
 
-    fun registerUser(email: String, password: String, username: String) {
+    fun registerUser(email: String, password: String, username: String, onSuccess: () -> Unit) {
         _isLoading.value = true
         authService.registerUser(email, password, username) { success, error ->
             _isLoading.value = false

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -97,6 +98,14 @@ fun ProfileScreen(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 userProfileState?.let { userProfile ->
+                    // TODO: Display favorite recipes
+//                    LazyColumn {
+//                        items(profileViewModel.favoriteRecipes) { recipe ->
+//                            RecipeCard(recipe = recipe) {
+//                                navController.navigate(Screens.RecipeDetail.createRoute(recipe.recipeId))
+//                            }
+//                        }
+//                    }
                     ProfileContent(userProfile, onLogOut = {
                         profileViewModel.logout()
                         navController.navigate(Screens.Login.route) {

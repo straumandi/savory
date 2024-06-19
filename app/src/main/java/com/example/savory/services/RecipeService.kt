@@ -2,6 +2,7 @@ package com.example.savory.services
 
 import com.example.savory.models.Recipe
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.toObject
 
@@ -74,6 +75,45 @@ class RecipeService(
                     } ?: emptyList()
                     onSuccess(categories)
                 })
-
     }
+
+    fun toggleFavorite(recipeId: String, isFavorite: Boolean, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
+        val currentUser = firebaseAuth.currentUser
+        val userId = currentUser?.uid ?: return
+
+        db.collection("users").document(userId)
+            .collection("favorites").document(recipeId)
+            .set(mapOf("isFavorite" to isFavorite))
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { onFailure(it) }
+    }
+
+    fun fetchFavoriteRecipes(
+        onSuccess: (List<Recipe>) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val currentUser = firebaseAuth.currentUser
+        val userId = currentUser?.uid ?: return
+
+        db.collection("users").document(userId)
+            .collection("favorites")
+            .whereEqualTo("isFavorite", true)
+            .addSnapshotListener { snapshot, exception ->
+                if (exception != null) {
+                    onFailure(exception)
+                    return@addSnapshotListener
+                }
+                val favoriteRecipeIds = snapshot?.documents?.mapNotNull { it.id } ?: emptyList()
+
+                db.collection("recipes")
+                    .whereIn(FieldPath.documentId(), favoriteRecipeIds)
+                    .get()
+                    .addOnSuccessListener { querySnapshot ->
+                        val favoriteRecipes = querySnapshot.documents.mapNotNull { it.toObject<Recipe>() }
+                        onSuccess(favoriteRecipes)
+                    }
+                    .addOnFailureListener { onFailure(it) }
+            }
+    }
+
 }

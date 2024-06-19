@@ -61,5 +61,36 @@ class RecipeViewModel(
             allRecipes.filter { it.category == category }
         }
     }
+
+    fun toggleFavorite(recipe: Recipe) {
+        val newFavoriteStatus = !recipe.isFavorite
+        recipe.recipeId?.let {
+            recipeService.toggleFavorite(it, newFavoriteStatus, {
+                _recipes.value = _recipes.value.map { r ->
+                    if (r.recipeId == it) {
+                        r.copy(
+                            isFavorite = newFavoriteStatus,
+                            favoritesCount = if (newFavoriteStatus) r.favoritesCount + 1 else r.favoritesCount - 1
+                        )
+                    } else {
+                        r
+                    }
+                }
+            }, {
+                errorMessage = it.localizedMessage
+            })
+        }
+    }
+
+
+    fun fetchFavoriteRecipes() {
+        viewModelScope.launch {
+            recipeService.fetchFavoriteRecipes({
+                _recipes.value = it
+            }, {
+                errorMessage = it.localizedMessage
+            })
+        }
+    }
 }
 

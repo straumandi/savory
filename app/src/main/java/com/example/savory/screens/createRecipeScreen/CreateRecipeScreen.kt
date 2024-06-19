@@ -31,7 +31,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,8 +55,6 @@ fun CreateRecipeScreen(
     createRecipeViewModel: CreateRecipeViewModel = getViewModel()
 ) {
     val imageUriState = createRecipeViewModel.imageUriState
-    val isUploadingImage = createRecipeViewModel.isUploadingImage.collectAsState(initial = false)
-    val errorMessage = createRecipeViewModel.errorMessage.collectAsState(initial = null)
     val categories by createRecipeViewModel.categories
 
     var title by remember { mutableStateOf("") }
@@ -169,7 +166,7 @@ fun CreateRecipeScreen(
                     onValueChange = { selectedCategory = it },
                     label = { Text("Category") },
                     modifier = Modifier.fillMaxWidth(),
-                    readOnly = true,
+                    readOnly = false,
                     trailingIcon = {
                         Icon(
                             imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,

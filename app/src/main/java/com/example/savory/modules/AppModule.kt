@@ -1,8 +1,8 @@
 package com.example.savory.modules
 
+import RecipeViewModel
 import com.example.savory.screens.createRecipeScreen.CreateRecipeViewModel
 import com.example.savory.screens.forgotPasswordScreen.ForgotPasswordViewModel
-import com.example.savory.screens.homeScreen.RecipeViewModel
 import com.example.savory.screens.loginScreen.LoginViewModel
 import com.example.savory.screens.profileEditScreen.ProfileEditViewModel
 import com.example.savory.screens.profileScreen.ProfileViewModel

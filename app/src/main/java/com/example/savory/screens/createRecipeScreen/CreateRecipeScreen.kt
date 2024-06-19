@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -17,14 +18,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,14 +55,13 @@ fun CreateRecipeScreen(
     createRecipeViewModel: CreateRecipeViewModel = getViewModel()
 ) {
     val imageUriState = createRecipeViewModel.imageUriState
-    val isUploadingImage = createRecipeViewModel.isUploadingImage.collectAsState(initial = false)
-    val errorMessage = createRecipeViewModel.errorMessage.collectAsState(initial = null)
+    val categories by createRecipeViewModel.categories
 
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var ingredients by remember { mutableStateOf("") }
     var instructions by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf("") }
     var tags by remember { mutableStateOf("") }
     var prepTime by remember { mutableStateOf("") }
     var cookTime by remember { mutableStateOf("") }
@@ -152,13 +157,37 @@ fun CreateRecipeScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            OutlinedTextField(
-                value = category,
-                onValueChange = { category = it },
-                label = { Text("Category") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
+            // Dropdown for Category
+            var expanded by remember { mutableStateOf(false) }
+
+            Box {
+                OutlinedTextField(
+                    value = selectedCategory,
+                    onValueChange = { selectedCategory = it },
+                    label = { Text("Category") },
+                    modifier = Modifier.fillMaxWidth(),
+                    readOnly = false,
+                    trailingIcon = {
+                        Icon(
+                            imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                            contentDescription = null,
+                            modifier = Modifier.clickable { expanded = !expanded }
+                        )
+                    }
+                )
+
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
+                    categories.forEach { category ->
+                        DropdownMenuItem(text = { Text(text = category) }, onClick = {
+                            selectedCategory = category
+                            expanded = false
+                        })
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -216,14 +245,14 @@ fun CreateRecipeScreen(
                 onClick = {
                     if (
                         title.isNotBlank() && description.isNotBlank() && ingredients.isNotBlank() &&
-                        instructions.isNotBlank() && category.isNotBlank() && prepTime.isNotBlank() &&
+                        instructions.isNotBlank() && selectedCategory.isNotBlank() && prepTime.isNotBlank() &&
                         cookTime.isNotBlank() && servings.isNotBlank()
                     ) {
                         var recipe = Recipe()
                         recipe = recipe.copy(
                             title = title,
                             description = description,
-                            category = category,
+                            category = selectedCategory,
                             prepTime = prepTime.toIntOrNull() ?: 0,
                             cookTime = cookTime.toIntOrNull() ?: 0,
                             servings = servings.toIntOrNull() ?: 0,

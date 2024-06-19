@@ -24,8 +24,25 @@ class CreateRecipeViewModel(private val recipeService: RecipeService) : ViewMode
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage
 
+    private val _categories = mutableStateOf<List<String>>(emptyList())
+    val categories: State<List<String>> = _categories
+
+    init {
+        fetchCategories()
+    }
+
     private val storageRef = FirebaseStorage.getInstance().reference
 
+    private fun fetchCategories() {
+        recipeService.fetchCategories(
+            onSuccess = {
+                _categories.value = it
+            },
+            onFailure = {
+                _errorMessage.value = it.message
+            }
+        )
+    }
 
     fun updateImageUri(uri: Uri?) {
         _imageUriState.value = uri

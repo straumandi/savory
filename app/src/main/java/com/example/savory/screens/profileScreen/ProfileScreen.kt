@@ -139,7 +139,7 @@ fun ProfileContent(userProfile: UserProfile, onLogOut: () -> Unit = {}) {
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Red,
+                containerColor = MaterialTheme.colorScheme.secondary,
                 contentColor = Color.White,
             ),
         ) {

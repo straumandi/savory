@@ -19,15 +19,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.example.savory.R
+import com.example.savory.Screens
+import org.koin.androidx.compose.getViewModel
 
 @Composable
 fun ForgotPasswordScreen(
-    initialEmail: String,
-    onPasswordReset: (email: String) -> Unit,
-    viewModel: ForgotPasswordViewModel
+    navController: NavController,
+    viewModel: ForgotPasswordViewModel = getViewModel(),
 ) {
-    var email by remember { mutableStateOf(initialEmail) }
+    var currentEmail by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
 
     Column(
@@ -43,8 +45,8 @@ fun ForgotPasswordScreen(
         )
 
         OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
+            value = currentEmail,
+            onValueChange = { currentEmail = it },
             label = { Text(stringResource(id = R.string.email)) },
             singleLine = true,
             modifier = Modifier
@@ -54,7 +56,11 @@ fun ForgotPasswordScreen(
 
         Button(
             onClick = {
-                onPasswordReset(email)
+                viewModel.forgotPassword(currentEmail) {
+                    navController.navigate(Screens.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
             },
             modifier = Modifier
                 .fillMaxWidth()

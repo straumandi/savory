@@ -42,7 +42,7 @@ class CreateRecipeViewModel(private val recipeService: RecipeService) : ViewMode
                 val imageUrl = _imageUriState.value?.let { uploadImage(it) }
 
                 recipeService.createRecipe(
-                    recipe = recipe,
+                    recipe = recipe.copy(imageUrl = imageUrl ?: ""),
                     onSuccess = onSuccess,
                     onFailure = onFailure
                 )

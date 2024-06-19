@@ -1,11 +1,9 @@
 package com.example.savory.services
 
 import com.example.savory.models.Recipe
-import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.toObject
-import java.util.Date
 
 class RecipeService(
     private val db: FirebaseFirestore,
@@ -20,27 +18,10 @@ class RecipeService(
         val currentUser = firebaseAuth.currentUser
         val authorId = currentUser?.uid ?: ""
 
-        val nonNullImageUrl = recipe.imageUrl
-
-        val recipe = Recipe(
-            authorId = authorId,
-            title = recipe.title,
-            description = recipe.description,
-            category = recipe.category,
-            prepTime = recipe.prepTime,
-            cookTime = recipe.cookTime,
-            servings = recipe.servings,
-            ingredients = recipe.ingredients,
-            instructions = recipe.instructions,
-            tags = recipe.tags,
-            imageUrl = nonNullImageUrl,
-            favoritesCount = 0,
-            createdAt = Timestamp(Date()),
-            updatedAt = Timestamp(Date())
-        )
+        val newRecipe = recipe.copy(authorId = authorId)
 
         db.collection("recipes")
-            .add(recipe)
+            .add(newRecipe)
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { onFailure(it) }
     }

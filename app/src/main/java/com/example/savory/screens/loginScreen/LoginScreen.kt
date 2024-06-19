@@ -27,15 +27,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.example.savory.R
+import com.example.savory.Screens
+import org.koin.androidx.compose.getViewModel
 
 @Composable
 fun LoginScreen(
-    onLogin: (String, String) -> Unit,
-    onRegisterClicked: () -> Unit,
-    onForgotPasswordClicked: (String) -> Unit,
-    isLoading: Boolean,
-    errorMessage: String? = null
+    navController: NavController, loginViewModel: LoginViewModel = getViewModel()
 ) {
 
     var email by remember { mutableStateOf("") }
@@ -50,8 +49,7 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            stringResource(id = R.string.login),
-            style = MaterialTheme.typography.headlineMedium
+            stringResource(id = R.string.login), style = MaterialTheme.typography.headlineMedium
         )
 
         OutlinedTextField(
@@ -86,12 +84,19 @@ fun LoginScreen(
 
 
         Button(
-            onClick = { if (!isLoading) onLogin(email, password) },
-            modifier = Modifier
+            onClick = {
+                if (!loginViewModel.isLoading) {
+                    loginViewModel.signIn(email, password) {
+                        navController.navigate(Screens.Home.route) {
+                            popUpTo(Screens.Login.route) { inclusive = true }
+                        }
+                    }
+                }
+            }, modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 16.dp)
         ) {
-            if (isLoading) {
+            if (loginViewModel.isLoading) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.surface)
             } else {
                 Text(stringResource(id = R.string.login))
@@ -101,7 +106,9 @@ fun LoginScreen(
         Text(
             text = stringResource(id = R.string.sign_up_here),
             modifier = Modifier
-                .clickable(onClick = onRegisterClicked)
+                .clickable(onClick = {
+                    navController.navigate(Screens.Register.route)
+                })
                 .padding(top = 8.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary
@@ -110,15 +117,17 @@ fun LoginScreen(
         Text(
             text = stringResource(R.string.forgot_password_click_here),
             modifier = Modifier
-                .clickable(onClick = { onForgotPasswordClicked(email) })
+                .clickable(onClick = {
+                    navController.navigate(Screens.ForgotPassword.route)
+                })
                 .padding(top = 8.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary
         )
 
-        if (errorMessage != null) {
+        if (loginViewModel.errorMessage != null) {
             Text(
-                text = errorMessage,
+                text = loginViewModel.errorMessage!!,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(top = 8.dp)

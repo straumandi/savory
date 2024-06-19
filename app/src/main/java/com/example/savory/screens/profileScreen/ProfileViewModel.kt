@@ -5,10 +5,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.savory.models.User
+import com.example.savory.services.AuthService
 import com.example.savory.services.ProfileService
 import kotlinx.coroutines.launch
 
-class ProfileViewModel(private val profileService: ProfileService) : ViewModel() {
+class ProfileViewModel(
+    private val profileService: ProfileService,
+    private val authService: AuthService
+) : ViewModel() {
     private val _profileData = mutableStateOf<User?>(null)
     val profileData: State<User?> = _profileData
     var isLoading = mutableStateOf(true)
@@ -29,5 +33,9 @@ class ProfileViewModel(private val profileService: ProfileService) : ViewModel()
                 isLoading.value = false
             })
         }
+    }
+
+    fun logout() {
+        authService.signOut()
     }
 }

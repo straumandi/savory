@@ -13,4 +13,9 @@ sealed class Screens(val route: String) {
     object RecipeDetail : Screens("recipe_detail_route/{recipeId}") {
         fun createRoute(authorId: String?) = "recipe_detail_route/$authorId"
     }
+
+    object Login : Screens("login_route")
+    object Register : Screens("register_route")
+    object ForgotPassword : Screens("forgot_password_route")
+    object Splash : Screens("splash_route")
 }

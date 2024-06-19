@@ -2,6 +2,7 @@ package com.example.savory.modules
 
 import RecipeViewModel
 import com.example.savory.screens.createRecipeScreen.CreateRecipeViewModel
+import com.example.savory.screens.forgotPasswordScreen.ForgotPasswordViewModel
 import com.example.savory.screens.loginScreen.LoginViewModel
 import com.example.savory.screens.profileEditScreen.ProfileEditViewModel
 import com.example.savory.screens.profileScreen.ProfileViewModel
@@ -25,9 +26,10 @@ val appModule = module {
     single { ProfileService(get(), get(), get()) }
     viewModel { LoginViewModel(get()) }
     viewModel { ProfileEditViewModel(get()) }
-    viewModel { ProfileViewModel(get()) }
+    viewModel { ProfileViewModel(get(), get()) }
     viewModel { RegisterViewModel(get()) }
     viewModel { RecipeViewModel(get()) }
     viewModel { RecipeDetailViewModel(get()) }
+    viewModel { ForgotPasswordViewModel(get()) }
     viewModel { CreateRecipeViewModel(get()) }
 }

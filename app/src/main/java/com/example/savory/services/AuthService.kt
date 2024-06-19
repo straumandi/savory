@@ -1,11 +1,14 @@
 package com.example.savory.services
 
+import androidx.compose.runtime.mutableStateOf
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Date
 
 class AuthService(private val firebaseAuth: FirebaseAuth, private val db: FirebaseFirestore) {
+
+    val isLoggedIn = mutableStateOf(firebaseAuth.currentUser != null)
 
     fun signIn(
         email: String,
@@ -16,11 +19,17 @@ class AuthService(private val firebaseAuth: FirebaseAuth, private val db: Fireba
         firebaseAuth.signInWithEmailAndPassword(email, password)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
+                    isLoggedIn.value = true
                     onSuccess()
                 } else {
                     task.exception?.let { onFailure(it) }
                 }
             }
+    }
+
+    fun signOut() {
+        firebaseAuth.signOut()
+        isLoggedIn.value = false
     }
 
     fun registerUser(
@@ -56,6 +65,21 @@ class AuthService(private val firebaseAuth: FirebaseAuth, private val db: Fireba
                     }
                 } else {
                     onComplete(false, task.exception?.localizedMessage)
+                }
+            }
+    }
+
+    fun sendForgotPasswordEmail(
+        email: String,
+        onSuccess: () -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        firebaseAuth.sendPasswordResetEmail(email)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    onSuccess()
+                } else {
+                    onFailure(task.exception!!)
                 }
             }
     }

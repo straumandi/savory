@@ -1,5 +1,7 @@
 package com.example.savory.screens.registerScreen
 
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,30 +19,40 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.example.savory.R
+import com.example.savory.Screens
+import org.koin.androidx.compose.getViewModel
 
 @Composable
 fun RegisterScreen(
-    onRegister: (String, String, String) -> Unit,
-    onLoginClicked: () -> Unit,
-    isLoading: Boolean,
-    errorMessage: String? = null
+    navController: NavController,
+    context: Context = LocalContext.current,
+    viewModel: RegisterViewModel = getViewModel()
 ) {
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var userName by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
+    val isLoading = viewModel.isLoading.collectAsState()
+    val errorMessage = viewModel.errorMessage.collectAsState()
+
+    val successText = stringResource(R.string.user_registered_successfully)
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     Column(
         modifier = Modifier
@@ -93,14 +105,24 @@ fun RegisterScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-
         Button(
-            onClick = { if (!isLoading) onRegister(email, userName, password) },
+            onClick = {
+                keyboardController?.hide()
+                if (!isLoading.value) {
+                    viewModel.registerUser(email, password, userName) {
+                        val toast = Toast.makeText(context, successText, Toast.LENGTH_SHORT)
+                        toast.show()
+                        navController.navigate(Screens.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 16.dp)
         ) {
-            if (isLoading) {
+            if (isLoading.value) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.surface)
             } else {
                 Text(stringResource(id = R.string.register))
@@ -110,15 +132,19 @@ fun RegisterScreen(
         Text(
             text = stringResource(id = R.string.already_registered_sign_in_here),
             modifier = Modifier
-                .clickable(onClick = onLoginClicked)
+                .clickable(onClick = {
+                    navController.navigate(Screens.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                })
                 .padding(top = 8.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary
         )
 
-        if (errorMessage != null) {
+        if (errorMessage.value != null) {
             Text(
-                text = errorMessage,
+                text = errorMessage.value ?: "",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(top = 8.dp)

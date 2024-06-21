@@ -90,10 +90,10 @@ fun HomeScreen(
             }
         }
 
-        // Horizontal swipeable card layout
+        // Vertical swipeable card layout
         val pagerState = rememberPagerState(pageCount = { recipes.size })
 
-        HorizontalPager(
+        VerticalPager(
             state = pagerState,
             modifier = Modifier
                 .fillMaxWidth()

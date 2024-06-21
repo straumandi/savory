@@ -1,3 +1,4 @@
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,8 +11,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -42,6 +47,7 @@ import com.example.savory.Screens
 import com.example.savory.models.Recipe
 import org.koin.androidx.compose.getViewModel
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     navController: NavController,
@@ -71,6 +77,7 @@ fun HomeScreen(
             }
         )
 
+
         // Horizontal swipeable filters
         LazyRow(
             modifier = Modifier.padding(8.dp),
@@ -84,23 +91,25 @@ fun HomeScreen(
         }
 
         // Horizontal swipeable card layout
-        LazyRow(
-            modifier = Modifier.padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(recipes) { recipe ->
-                RecipeCard(
-                    recipe = recipe,
-                    onFavoriteToggle = { recipeViewModel.toggleFavorite(recipe) },
-                    onClick = { navController.navigate(Screens.RecipeDetail.createRoute(recipe.recipeId)) }
-                )
-            }
+        val pagerState = rememberPagerState(pageCount = { recipes.size })
+
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp)
+        ) { page ->
+            RecipeCard(
+                recipe = recipes[page],
+                onFavoriteToggle = { recipeViewModel.toggleFavorite(recipes[page]) },
+                onClick = { navController.navigate(Screens.RecipeDetail.createRoute(recipes[page].recipeId)) }
+            )
         }
     }
 }
 
 @Composable
-fun RecipeCard(recipe: Recipe, onFavoriteToggle: () -> Unit, onClick: () -> Unit) {
+fun RecipeCard(recipe: Recipe, onFavoriteToggle: () -> Unit, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = Modifier
             .padding(vertical = 8.dp)

@@ -1,6 +1,7 @@
 package com.example.savory.screens.recipeDetailScreen
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +20,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,12 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.savory.R
 import org.koin.androidx.compose.getViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +53,7 @@ fun RecipeDetailScreen(
     }
 
     val recipe by viewModel.recipe.observeAsState()
+    val author by viewModel.author.observeAsState()
 
     Scaffold(
         topBar = {
@@ -103,9 +106,26 @@ fun RecipeDetailScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
+                        // Author Information
+                        if (author != null) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = stringResource(R.string.recipe_by, author!!.username),
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = stringResource(R.string.contact, author!!.email),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Normal
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                            }
+                        }
+
                         // Ingredients Section
                         Text(
-                            text = "Ingredients",
+                            text = stringResource(R.string.ingredients),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -122,7 +142,7 @@ fun RecipeDetailScreen(
 
                         // Instructions Section
                         Text(
-                            text = "Instructions",
+                            text = stringResource(R.string.instructions),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -130,7 +150,7 @@ fun RecipeDetailScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
 
-                    itemsIndexed(recipe!!.instructions ?: emptyList()) { index, instruction ->
+                    itemsIndexed(recipe!!.instructions) { index, instruction ->
                         Row(
                             modifier = Modifier.padding(vertical = 4.dp)
                         ) {

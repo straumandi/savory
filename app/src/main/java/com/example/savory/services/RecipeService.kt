@@ -1,6 +1,7 @@
 package com.example.savory.services
 
 import com.example.savory.models.Recipe
+import com.example.savory.models.User
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.toObject
@@ -63,17 +64,31 @@ class RecipeService(
         onFailure: (Exception) -> Unit
     ) {
         db.collection("recipes")
-            .addSnapshotListener(
-                { snapshot, exception ->
-                    if (exception != null) {
-                        onFailure(exception)
-                        return@addSnapshotListener
-                    }
-                    val categories = snapshot?.documents?.mapNotNull { document ->
-                        document.getString("category")
-                    } ?: emptyList()
-                    onSuccess(categories)
-                })
+            .addSnapshotListener { snapshot, exception ->
+                if (exception != null) {
+                    onFailure(exception)
+                    return@addSnapshotListener
+                }
+                val categories = snapshot?.documents?.mapNotNull { document ->
+                    document.getString("category")
+                } ?: emptyList()
+                onSuccess(categories)
+            }
 
+    }
+
+    fun getUserById(
+        userId: String,
+        onSuccess: (User?) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        db.collection("users")
+            .document(userId)
+            .get()
+            .addOnSuccessListener { documentSnapshot ->
+                val user = documentSnapshot.toObject(User::class.java)
+                onSuccess(user)
+            }
+            .addOnFailureListener { onFailure(it) }
     }
 }

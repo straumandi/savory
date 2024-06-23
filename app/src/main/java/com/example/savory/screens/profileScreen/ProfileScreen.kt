@@ -24,8 +24,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -48,7 +48,6 @@ import coil.compose.rememberAsyncImagePainter
 import com.example.savory.R
 import com.example.savory.Screens
 import com.example.savory.models.Recipe
-import com.example.savory.ui.theme.Primary
 import org.koin.androidx.compose.getViewModel
 import com.example.savory.models.User as UserProfile
 
@@ -95,18 +94,6 @@ fun ProfileScreen(
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        floatingActionButton = {
-            if (currentUser?.uid == resolvedUserId) {
-                FloatingActionButton(
-                    containerColor = Primary,
-                    onClick = {
-                        navController.navigate(Screens.ProfileEdit.route)
-                    }
-                ) {
-                    Icon(Icons.Default.Edit, contentDescription = null)
-                }
-            }
-        }
     ) { paddingValues ->
         Box(
             modifier = Modifier
@@ -144,6 +131,7 @@ fun ProfileScreen(
                                 }
                             },
                             showLogout = currentUser?.uid == resolvedUserId,
+                            navController = navController,
                         )
 
                     }
@@ -162,7 +150,8 @@ fun ProfileScreen(
 fun ProfileContent(
     userProfile: UserProfile,
     onLogOut: () -> Unit = {},
-    showLogout: Boolean = true.not()
+    showLogout: Boolean = true.not(),
+    navController: NavController,
 ) {
     Box(
         modifier = Modifier
@@ -177,7 +166,7 @@ fun ProfileContent(
         ) {
             ProfilePicture(userProfile.profilePicture)
             Spacer(modifier = Modifier.size(16.dp))
-            ProfileDetails(userProfile)
+            ProfileDetails(userProfile, navController)
         }
         if (showLogout) {
             Button(
@@ -225,7 +214,7 @@ fun ProfilePicture(profilePicture: String?) {
 }
 
 @Composable
-fun ProfileDetails(userProfile: UserProfile) {
+fun ProfileDetails(userProfile: UserProfile, navController: NavController) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -237,10 +226,19 @@ fun ProfileDetails(userProfile: UserProfile) {
     ) {
         Row(
             horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
         ) {
             ProfileText(label = "Followers", value = userProfile.followersCount.toString())
             ProfileText(label = "Following", value = userProfile.followingCount.toString())
+            IconButton(onClick = {
+                navController.navigate(Screens.ProfileEdit.route)
+            }) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = "Edit Profile",
+                )
+            }
         }
         Spacer(modifier = Modifier.size(16.dp))
         ProfileText(

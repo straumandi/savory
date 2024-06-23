@@ -182,7 +182,8 @@ fun CreateRecipeScreen(
                     expanded = expanded,
                     onDismissRequest = { expanded = false }
                 ) {
-                    categories.forEach { category ->
+                    // using distinct() to filter out duplicate categories
+                    categories.distinct().forEach { category ->
                         DropdownMenuItem(text = { Text(text = category) }, onClick = {
                             selectedCategory = category
                             expanded = false

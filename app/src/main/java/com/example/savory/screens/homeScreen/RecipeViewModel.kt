@@ -8,6 +8,9 @@ import com.example.savory.models.Recipe
 import com.example.savory.services.RecipeService
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class RecipeViewModel(
@@ -25,6 +28,9 @@ class RecipeViewModel(
 
     private val _categories = mutableStateOf<List<String>>(emptyList())
     val categories: State<List<String>> = _categories
+
+    private val _favoriteRecipes = MutableStateFlow<List<Recipe>>(emptyList())
+    val favoriteRecipes: StateFlow<List<Recipe>> = _favoriteRecipes.asStateFlow()
 
     init {
         fetchRecipes()
@@ -59,6 +65,26 @@ class RecipeViewModel(
             allRecipes
         } else {
             allRecipes.filter { it.category == category }
+        }
+    }
+
+    fun toggleFavorite(recipe: Recipe) {
+        viewModelScope.launch {
+            recipeService.toggleFavorite(
+                recipe,
+                onSuccess = {
+                    // Update the local state
+                    val updatedRecipes = _recipes.value.map {
+                        if (it.recipeId == recipe.recipeId) {
+                            it.copy(isFavorite = !it.isFavorite, favoritesCount = if (it.isFavorite) it.favoritesCount - 1 else it.favoritesCount + 1)
+                        } else {
+                            it
+                        }
+                    }
+                    _recipes.value = updatedRecipes
+                },
+                onFailure = { /* Handle error */ }
+            )
         }
     }
 }

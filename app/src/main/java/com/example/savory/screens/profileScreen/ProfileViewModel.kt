@@ -3,10 +3,12 @@ package com.example.savory.screens.profileScreen
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.savory.models.Recipe
 import com.example.savory.models.User
 import com.example.savory.services.AuthService
 import com.example.savory.services.ProfileService
+import kotlinx.coroutines.launch
 
 class ProfileViewModel(
     private val profileService: ProfileService,
@@ -27,6 +29,7 @@ class ProfileViewModel(
             profileService.fetchUserById(userId, onSuccess = {
                 _profileData.value = it
                 isLoading.value = false
+                fetchFavoriteRecipes(userId)
             }, onFailure = {
                 errorMessage.value = it.localizedMessage
                 isLoading.value = false
@@ -34,10 +37,14 @@ class ProfileViewModel(
         }
     }
 
-    private fun fetchFavoriteRecipes() {
-        profileService.fetchFavoriteRecipes( onSuccess = { recipes ->
-            _favoriteRecipes.value = recipes
-        }, onFailure = { error -> errorMessage.value = error.localizedMessage })
+    private fun fetchFavoriteRecipes(userId: String) {
+        profileService.fetchFavoriteRecipes(
+            userId = userId,
+            onSuccess = { recipes ->
+                _favoriteRecipes.value = recipes
+            },
+            onFailure = { error -> errorMessage.value = error.localizedMessage },
+        )
     }
 
     fun logout() {

@@ -36,27 +36,6 @@ class ProfileService(
             }
     }
 
-    fun fetchUser(
-        onSuccess: (User) -> Unit,
-        onFailure: (Exception) -> Unit
-    ) {
-        firebaseAuth.currentUser?.let { currentUser ->
-            db.collection("users").document(currentUser.uid)
-                .addSnapshotListener { snapshot, exception ->
-                    if (exception != null) {
-                        onFailure(exception)
-                    } else if (snapshot != null && snapshot.exists()) {
-                        val user = snapshot.toObject<User>()
-                        user?.let {
-                            onSuccess(it)
-                        }
-                    } else {
-                        onFailure(Exception("User not found"))
-                    }
-                }
-        }
-    }
-
     fun updateUser(
         updatedUser: User,
         onSuccess: (successMessage: String) -> Unit,
@@ -98,35 +77,37 @@ class ProfileService(
     }
 
     fun fetchFavoriteRecipes(
+        userId: String,
         onSuccess: (List<Recipe>) -> Unit,
         onFailure: (Exception) -> Unit
     ) {
-        firebaseAuth.currentUser?.let { currentUser ->
-            db.collection("users").document(currentUser.uid).collection("favorites")
-                .addSnapshotListener { favoritesSnapshot, exception ->
-                    if (exception != null) {
-                        onFailure(exception)
-                        return@addSnapshotListener
-                    }
-
-                    val favoriteRecipeIds = favoritesSnapshot?.documents?.map { it.id }.orEmpty()
-                    if (favoriteRecipeIds.isEmpty()) {
-                        onSuccess(emptyList())
-                        return@addSnapshotListener
-                    }
-
-                    db.collection("recipes")
-                        .whereIn(FieldPath.documentId(), favoriteRecipeIds)
-                        .get()
-                        .addOnSuccessListener { recipesSnapshot ->
-                            val favoriteRecipes =
-                                recipesSnapshot.toObjects(Recipe::class.java).map { recipe ->
-                                    recipe.copy(isFavorite = true)
-                                }
-                            onSuccess(favoriteRecipes)
-                        }
-                        .addOnFailureListener { onFailure(it) }
+        db.collection("users").document(userId).collection("favorites")
+            .addSnapshotListener { favoritesSnapshot, exception ->
+                if (exception != null) {
+                    onFailure(exception)
+                    return@addSnapshotListener
                 }
-        }
+
+                val favoriteRecipeIds = favoritesSnapshot?.documents?.map { it.id }.orEmpty()
+                if (favoriteRecipeIds.isEmpty()) {
+                    onSuccess(emptyList())
+                    return@addSnapshotListener
+                }
+
+                db.collection("recipes")
+                    .whereIn(FieldPath.documentId(), favoriteRecipeIds)
+                    .get()
+                    .addOnSuccessListener { recipesSnapshot ->
+                        val favoriteRecipes = recipesSnapshot.documents.map {
+                            it.toObject(Recipe::class.java)!!.copy(
+                                isFavorite = true,
+                                recipeId = it.id,
+                            )
+                        }
+                        onSuccess(favoriteRecipes)
+                    }
+                    .addOnFailureListener { onFailure(it) }
+            }
+
     }
 }

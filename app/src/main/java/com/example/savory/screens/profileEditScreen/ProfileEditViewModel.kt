@@ -6,11 +6,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.savory.models.User
+import com.example.savory.services.AuthService
 import com.example.savory.services.ProfileService
 import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.launch
 
-class ProfileEditViewModel(private val profileService: ProfileService) : ViewModel() {
+class ProfileEditViewModel(
+    private val profileService: ProfileService, private val authService: AuthService,
+) : ViewModel() {
     private val _profileData = mutableStateOf<User?>(null)
     val profileData: State<User?> = _profileData
     var isLoading = mutableStateOf(true)
@@ -24,13 +27,22 @@ class ProfileEditViewModel(private val profileService: ProfileService) : ViewMod
 
     private fun fetchUserProfile() {
         viewModelScope.launch {
-            profileService.fetchUser(onSuccess = {
-                _profileData.value = it
+            if (authService.currentUser == null) {
+                errorMessage.value = "User not found"
                 isLoading.value = false
-            }, onFailure = {
-                errorMessage.value = it.localizedMessage
-                isLoading.value = false
-            })
+                return@launch
+            }
+            profileService.fetchUserById(
+                authService.currentUser!!.uid,
+                onSuccess = {
+                    _profileData.value = it
+                    isLoading.value = false
+                },
+                onFailure = {
+                    errorMessage.value = it.localizedMessage
+                    isLoading.value = false
+                },
+            )
         }
     }
 
@@ -54,6 +66,7 @@ class ProfileEditViewModel(private val profileService: ProfileService) : ViewMod
             profileService.updateImageAndProfile(imageUri,
                 onSuccess = {
                     successMessage.value = it
+                    isLoading.value = false
                 },
                 onFailure = {
                     errorMessage.value = it

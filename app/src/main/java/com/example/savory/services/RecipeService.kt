@@ -74,7 +74,9 @@ class RecipeService(
             .document(recipeId)
             .get()
             .addOnSuccessListener { documentSnapshot ->
-                val recipe = documentSnapshot.toObject(Recipe::class.java)
+                val recipe = documentSnapshot.toObject(Recipe::class.java)?.copy(
+                    recipeId = documentSnapshot.id
+                )
                 onSuccess(recipe)
             }
             .addOnFailureListener { onFailure(it) }

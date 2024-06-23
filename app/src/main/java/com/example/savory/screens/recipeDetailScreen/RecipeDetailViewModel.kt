@@ -22,8 +22,8 @@ class RecipeDetailViewModel(
     ),
     authService: AuthService
 ) : ViewModel() {
-    private val _recipe = mutableStateOf<Recipe?>(null)
-    val recipe: State<Recipe?> = _recipe
+    private val _recipe = MutableLiveData<Recipe?>(null)
+    val recipe: LiveData<Recipe?> = _recipe
 
 
     private val _author = MutableLiveData<User?>(null)

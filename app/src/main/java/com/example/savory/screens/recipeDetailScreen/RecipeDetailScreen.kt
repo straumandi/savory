@@ -54,7 +54,7 @@ fun RecipeDetailScreen(
         }
     }
 
-    val recipe by viewModel.recipe
+    val recipe by viewModel.recipe.observeAsState()
     val author by viewModel.author.observeAsState()
 
     Scaffold(
@@ -111,7 +111,7 @@ fun RecipeDetailScreen(
                                         viewModel.toggleFavorite(recipe!!)
                                     }
                                 ) {
-                                    Log.d("RecipeDetailScreen", "isFavorite: ${recipe!!}")
+                                    Log.d("RecipeDetailScreen", "recipe: ${recipe!!}")
                                     Icon(
                                         imageVector = if (recipe!!.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                                         contentDescription = "Favorite",

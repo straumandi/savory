@@ -3,14 +3,16 @@ package com.example.savory.services
 import com.example.savory.models.Recipe
 import com.example.savory.models.User
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldPath
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.toObject
 
 class RecipeService(
     private val db: FirebaseFirestore,
     private val firebaseAuth: FirebaseAuth
 ) {
-
     fun createRecipe(
         recipe: Recipe,
         onSuccess: () -> Unit,
@@ -31,16 +33,35 @@ class RecipeService(
         onSuccess: (List<Recipe>) -> Unit,
         onFailure: (Exception) -> Unit
     ) {
+        val currentUser = firebaseAuth.currentUser
+        val userId = currentUser?.uid
+
         db.collection("recipes")
             .addSnapshotListener { snapshot, exception ->
                 if (exception != null) {
                     onFailure(exception)
                     return@addSnapshotListener
                 }
-                val recipes = snapshot?.documents?.mapNotNull { document ->
-                    document.toObject<Recipe>()?.copy(recipeId = document.id)
-                } ?: emptyList()
-                onSuccess(recipes)
+                if (userId != null) {
+                    db.collection("users").document(userId).collection("favorites")
+                        .get()
+                        .addOnSuccessListener { favoritesSnapshot ->
+                            val favoriteRecipeIds = favoritesSnapshot.documents.map { it.id }.toSet()
+                            val recipes = snapshot?.documents?.mapNotNull { document ->
+                                document.toObject(Recipe::class.java)?.copy(
+                                    recipeId = document.id,
+                                    isFavorite = favoriteRecipeIds.contains(document.id)
+                                )
+                            } ?: emptyList()
+                            onSuccess(recipes)
+                        }
+                        .addOnFailureListener { onFailure(it) }
+                } else {
+                    val recipes = snapshot?.documents?.mapNotNull { document ->
+                        document.toObject(Recipe::class.java)?.copy(recipeId = document.id)
+                    } ?: emptyList()
+                    onSuccess(recipes)
+                }
             }
     }
 
@@ -74,7 +95,39 @@ class RecipeService(
                 } ?: emptyList()
                 onSuccess(categories)
             }
+    }
 
+    fun toggleFavorite(recipe: Recipe, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
+        val currentUser = firebaseAuth.currentUser
+        val userId = currentUser?.uid ?: return
+
+        val userFavoritesRef = db.collection("users").document(userId).collection("favorites")
+        val recipeRef = recipe.recipeId?.let { db.collection("recipes").document(it) }
+
+        if (recipeRef == null) {
+            onFailure(Exception("Invalid recipe ID"))
+            return
+        }
+
+        val userFavoriteDoc = userFavoritesRef.document(recipe.recipeId)
+
+        db.runTransaction { transaction ->
+            val userFavoriteSnapshot = transaction.get(userFavoriteDoc)
+
+            if (userFavoriteSnapshot.exists()) {
+                // User is unfavoriting the recipe
+                transaction.delete(userFavoriteDoc)
+                transaction.update(recipeRef, "favoritesCount", FieldValue.increment(-1))
+            } else {
+                // User is favoriting the recipe
+                transaction.set(userFavoriteDoc, mapOf("timestamp" to FieldValue.serverTimestamp()))
+                transaction.update(recipeRef, "favoritesCount", FieldValue.increment(1))
+            }
+        }.addOnSuccessListener {
+            onSuccess()
+        }.addOnFailureListener { e ->
+            onFailure(e)
+        }
     }
 
     fun getUserById(
@@ -91,4 +144,5 @@ class RecipeService(
             }
             .addOnFailureListener { onFailure(it) }
     }
+
 }

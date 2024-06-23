@@ -27,7 +27,7 @@ val appModule = module {
     single { ProfileService(get(), get(), get()) }
     viewModel { LoginViewModel(get()) }
     viewModel { ProfileEditViewModel(get()) }
-    viewModel { ProfileViewModel(get(), get()) }
+    viewModel { ProfileViewModel(get(), get())}
     viewModel { RegisterViewModel(get()) }
     viewModel { RecipeViewModel(get()) }
     viewModel { RecipeDetailViewModel(get()) }

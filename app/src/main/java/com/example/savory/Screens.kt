@@ -7,11 +7,17 @@ package com.example.savory
  */
 sealed class Screens(val route: String) {
     object Home : Screens("home_route")
-    object Profile : Screens("profile_route")
+    object Profile : Screens("profile_route?userId={userId}") {
+        fun createRoute(userId: String? = null): String {
+            val route = userId?.let { "profile_route?userId=$it" } ?: "profile_route"
+            return route
+        }
+    }
+
     object ProfileEdit : Screens("profile_edit_route")
     object Create : Screens("create_route")
     object RecipeDetail : Screens("recipe_detail_route/{recipeId}") {
-        fun createRoute(authorId: String?) = "recipe_detail_route/$authorId"
+        fun createRoute(recipeId: String?) = "recipe_detail_route/$recipeId"
     }
 
     object Login : Screens("login_route")

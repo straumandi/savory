@@ -1,6 +1,7 @@
 package com.example.savory
 
 import HomeScreen
+import NavBarViewModel
 import SplashScreen
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -34,15 +36,16 @@ import com.example.savory.screens.recipeDetailScreen.RecipeDetailScreen
 import com.example.savory.screens.registerScreen.RegisterScreen
 import com.example.savory.services.AuthService
 import org.koin.androidx.compose.get
-
+import org.koin.androidx.compose.getViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BottomNavigationBar() {
+fun BottomNavigationBar(navBarViewModel: NavBarViewModel = getViewModel()) {
     var selectedItemIndex by rememberSaveable { mutableStateOf(0) }
     val navController = rememberNavController()
     val authService = get<AuthService>()
     val splashLoaded = rememberSaveable { mutableStateOf(false) }
+    val isNavBarVisible by navBarViewModel.isNavBarVisible.observeAsState(true)
 
     fun checkUserStatusAndNavigate() {
         if (!authService.isLoggedIn.value) {
@@ -57,18 +60,34 @@ fun BottomNavigationBar() {
     }
 
     LaunchedEffect(navController) {
-        navController.addOnDestinationChangedListener { _, destination, _ ->
+        navController.addOnDestinationChangedListener { _, destination, arguments ->
             when (destination.route) {
-                Screens.Home.route -> selectedItemIndex = 0
-                Screens.Create.route -> selectedItemIndex = 1
-                Screens.Profile.route -> selectedItemIndex = 2
+                Screens.Home.route -> {
+                    selectedItemIndex = 0
+                    navBarViewModel.setNavBarVisible(true)
+                }
+
+                Screens.Create.route -> {
+                    selectedItemIndex = 1
+                    navBarViewModel.setNavBarVisible(true)
+                }
+
+                Screens.Profile.route -> {
+                    selectedItemIndex = 2
+                    // Hide the navigation bar if viewing someone else's profile
+                    val argumentUserId = arguments?.getString("userId")
+                    navBarViewModel.setNavBarVisible(argumentUserId == null || argumentUserId == authService.currentUser?.uid)
+                }
+
+                else -> navBarViewModel.setNavBarVisible(true)
             }
         }
     }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            if (authService.isLoggedIn.value && splashLoaded.value)
+            if (authService.isLoggedIn.value && splashLoaded.value && isNavBarVisible)
                 NavigationBar {
                     BottomNavigationItem().bottomNavigationItems()
                         .forEachIndexed { index, navigationItem ->
@@ -124,7 +143,17 @@ fun BottomNavigationBar() {
             composable(Screens.ForgotPassword.route) { ForgotPasswordScreen(navController = navController) }
             composable(Screens.Home.route) { HomeScreen(navController = navController) }
             composable(Screens.Create.route) { CreateRecipeScreen(navController = navController) }
-            composable(Screens.Profile.route) { ProfileScreen(navController = navController) }
+            composable(
+                Screens.Profile.route,
+                arguments = listOf(navArgument("userId") {
+                    nullable = true; type = NavType.StringType
+                })
+            ) {
+                ProfileScreen(
+                    navController = navController,
+                    userId = it.arguments?.getString("userId"),
+                )
+            }
             composable(Screens.ProfileEdit.route) { ProfileEditScreen(navController = navController) }
             composable(
                 Screens.RecipeDetail.route,

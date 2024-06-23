@@ -1,8 +1,6 @@
 package com.example.savory.screens.profileScreen
 
 import RecipeCard
-import RecipeViewModel
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,8 +24,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -36,7 +33,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -52,7 +48,6 @@ import coil.compose.rememberAsyncImagePainter
 import com.example.savory.R
 import com.example.savory.Screens
 import com.example.savory.models.Recipe
-import com.example.savory.ui.theme.Primary
 import org.koin.androidx.compose.getViewModel
 import com.example.savory.models.User as UserProfile
 
@@ -60,14 +55,21 @@ import com.example.savory.models.User as UserProfile
 @Composable
 fun ProfileScreen(
     navController: NavController,
-    profileViewModel: ProfileViewModel = getViewModel()
+    userId: String? = null,
+    profileViewModel: ProfileViewModel = getViewModel(),
 ) {
+    val currentUser = profileViewModel.currentUser
+    val resolvedUserId = userId ?: currentUser?.uid ?: return
     val userProfileState by profileViewModel.profileData
     val favoriteRecipes by profileViewModel.favoriteRecipes
     val isLoading by profileViewModel.isLoading
     val successMessage by profileViewModel.successMessage
     val errorMessage by profileViewModel.errorMessage
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(resolvedUserId) {
+        profileViewModel.fetchUserProfile(resolvedUserId)
+    }
 
     LaunchedEffect(successMessage) {
         successMessage?.let {
@@ -83,21 +85,16 @@ fun ProfileScreen(
         }
     }
 
-    Scaffold(topBar = {
-        CenterAlignedTopAppBar(
-            title = {
-                Text(
-                    stringResource(R.string.profile)
-                )
-            },
-        )
-    }, snackbarHost = { SnackbarHost(hostState = snackbarHostState) }, floatingActionButton = {
-        FloatingActionButton(containerColor = Primary, onClick = {
-            navController.navigate(Screens.ProfileEdit.route)
-        }) {
-            Icon(Icons.Default.Edit, contentDescription = null)
-        }
-    }) { paddingValues ->
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(stringResource(R.string.profile))
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+    ) { paddingValues ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -115,9 +112,8 @@ fun ProfileScreen(
                                 onRecipeClick = { recipeId ->
                                     navController.navigate(Screens.RecipeDetail.createRoute(recipeId))
                                 },
-                                onFavoriteToggle = { recipe ->
-                                    // already handled in HomeScreen
-                                }
+                                onFavoriteToggle = {},
+                                isCurrentUser = currentUser?.uid == resolvedUserId,
                             )
                         } else {
                             Text(
@@ -126,12 +122,17 @@ fun ProfileScreen(
                                 modifier = Modifier.padding(16.dp)
                             )
                         }
-                        ProfileContent(userProfile, onLogOut = {
-                            profileViewModel.logout()
-                            navController.navigate(Screens.Login.route) {
-                                popUpTo(0) { inclusive = true }
-                            }
-                        })
+                        ProfileContent(
+                            userProfile,
+                            onLogOut = {
+                                profileViewModel.logout()
+                                navController.navigate(Screens.Login.route) {
+                                    popUpTo(0) { inclusive = true }
+                                }
+                            },
+                            showLogout = currentUser?.uid == resolvedUserId,
+                            navController = navController,
+                        )
 
                     }
                 } ?: run {
@@ -146,8 +147,12 @@ fun ProfileScreen(
 }
 
 @Composable
-fun ProfileContent(userProfile: UserProfile, onLogOut: () -> Unit = {}) {
-
+fun ProfileContent(
+    userProfile: UserProfile,
+    onLogOut: () -> Unit = {},
+    showLogout: Boolean = true.not(),
+    navController: NavController,
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -161,21 +166,23 @@ fun ProfileContent(userProfile: UserProfile, onLogOut: () -> Unit = {}) {
         ) {
             ProfilePicture(userProfile.profilePicture)
             Spacer(modifier = Modifier.size(16.dp))
-            ProfileDetails(userProfile)
+            ProfileDetails(userProfile, navController)
         }
-        Button(
-            onClick = {
-                onLogOut()
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = Color.White,
-            ),
-        ) {
-            Text(text = stringResource(R.string.log_out))
+        if (showLogout) {
+            Button(
+                onClick = {
+                    onLogOut()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text(text = stringResource(R.string.log_out))
+            }
         }
     }
 }
@@ -207,7 +214,7 @@ fun ProfilePicture(profilePicture: String?) {
 }
 
 @Composable
-fun ProfileDetails(userProfile: UserProfile) {
+fun ProfileDetails(userProfile: UserProfile, navController: NavController) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -219,10 +226,19 @@ fun ProfileDetails(userProfile: UserProfile) {
     ) {
         Row(
             horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
         ) {
             ProfileText(label = "Followers", value = userProfile.followersCount.toString())
             ProfileText(label = "Following", value = userProfile.followingCount.toString())
+            IconButton(onClick = {
+                navController.navigate(Screens.ProfileEdit.route)
+            }) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = "Edit Profile",
+                )
+            }
         }
         Spacer(modifier = Modifier.size(16.dp))
         ProfileText(
@@ -258,7 +274,8 @@ fun ProfileText(label: String, value: String) {
 fun FavoriteRecipesSection(
     favoriteRecipes: List<Recipe>,
     onRecipeClick: (String) -> Unit,
-    onFavoriteToggle: (Recipe) -> Unit
+    onFavoriteToggle: (Recipe) -> Unit,
+    isCurrentUser: Boolean,
 ) {
     Column {
         Text(
@@ -268,7 +285,8 @@ fun FavoriteRecipesSection(
         )
         LazyRow(
             modifier = Modifier
-                .fillMaxWidth().height(200.dp),
+                .fillMaxWidth()
+                .height(200.dp),
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -280,7 +298,8 @@ fun FavoriteRecipesSection(
                     RecipeCard(
                         recipe = recipe,
                         onFavoriteToggle = { onFavoriteToggle(recipe) },
-                        onClick = { recipe.recipeId?.let { onRecipeClick(it) } }
+                        onClick = { recipe.recipeId?.let { onRecipeClick(it) } },
+                        isCurrentUser = isCurrentUser,
                     )
                 }
             )

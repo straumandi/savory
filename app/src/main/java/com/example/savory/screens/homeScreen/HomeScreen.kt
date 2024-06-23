@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -27,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -102,14 +98,20 @@ fun HomeScreen(
             RecipeCard(
                 recipe = recipes[page],
                 onFavoriteToggle = { recipeViewModel.toggleFavorite(recipes[page]) },
-                onClick = { navController.navigate(Screens.RecipeDetail.createRoute(recipes[page].recipeId)) }
+                onClick = { navController.navigate(Screens.RecipeDetail.createRoute(recipes[page].recipeId)) },
+                isCurrentUser = true,
             )
         }
     }
 }
 
 @Composable
-fun RecipeCard(recipe: Recipe, onFavoriteToggle: () -> Unit, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun RecipeCard(
+    recipe: Recipe,
+    onFavoriteToggle: () -> Unit,
+    onClick: () -> Unit,
+    isCurrentUser: Boolean,
+) {
     Box(
         modifier = Modifier
             .padding(vertical = 8.dp)
@@ -132,7 +134,7 @@ fun RecipeCard(recipe: Recipe, onFavoriteToggle: () -> Unit, onClick: () -> Unit
                 .padding(8.dp)
         ) {
             Text(
-                text = recipe.title ?: "",
+                text = recipe.title,
                 style = TextStyle(
                     color = Color.White,
                     fontSize = 18.sp,
@@ -141,25 +143,27 @@ fun RecipeCard(recipe: Recipe, onFavoriteToggle: () -> Unit, onClick: () -> Unit
             )
         }
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(8.dp)
-        ) {
-            IconButton(
-                onClick = { onFavoriteToggle() }
+        if (isCurrentUser) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(8.dp)
             ) {
-                Icon(
-                    imageVector = if (recipe.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                    contentDescription = "Favorite",
-                    tint = if (recipe.isFavorite) Color.Red else Color.White
+                IconButton(
+                    onClick = { onFavoriteToggle() }
+                ) {
+                    Icon(
+                        imageVector = if (recipe.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        contentDescription = "Favorite",
+                        tint = if (recipe.isFavorite) Color.Red else Color.White
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "${recipe.favoritesCount}",
+                    style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
                 )
             }
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = "${recipe.favoritesCount}",
-                style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
-            )
         }
     }
 }

@@ -31,4 +31,8 @@
     <string name="profile">Profile</string>
     <string name="edit_profile">Edit Profile</string>
     <string name="user_registered_successfully">User registered successfully</string>
+    <string name="recipe_by">Recipe by %1$s</string>
+    <string name="contact">Contact: %1$s</string>
+    <string name="ingredients">Ingredients</string>
+    <string name="instructions">Instructions</string>
 </resources>

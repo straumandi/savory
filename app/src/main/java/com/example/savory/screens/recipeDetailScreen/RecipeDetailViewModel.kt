@@ -1,8 +1,6 @@
 package com.example.savory.screens.recipeDetailScreen
 
 import android.util.Log
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -63,23 +61,19 @@ class RecipeDetailViewModel(
 
 
     fun toggleFavorite(recipe: Recipe) {
-        Log.d("RecipeDetailViewModel", "Toggling favorite for recipe: ${recipe.recipeId}")
         viewModelScope.launch {
             recipe.recipeId?.let {
                 recipeService.toggleFavorite(
                     it,
                     onSuccess = { updatedRecipe ->
-                        // Update the local state
-                        val updatedRecipeCopy = updatedRecipe.copy(
-                            isFavorite = !updatedRecipe.isFavorite,
-                            favoritesCount = if (updatedRecipe.isFavorite) updatedRecipe.favoritesCount - 1 else updatedRecipe.favoritesCount + 1
+                        val isFavorite = !recipe.isFavorite
+                        val updatedRecipeCopy = recipe.copy(
+                            isFavorite = isFavorite,
+                            favoritesCount = if (isFavorite) recipe.favoritesCount + 1 else recipe.favoritesCount - 1
                         )
                         _recipe.value = updatedRecipeCopy
-                        Log.d("RecipeDetailViewModel", "Favorite toggled: $updatedRecipeCopy")
                     },
                     onFailure = { error ->
-                        // Handle failure here if needed
-                        Log.d("RecipeDetailViewModel", "Error toggling favorite: $error")
                     }
                 )
             }

@@ -79,7 +79,7 @@ fun BottomNavigationBar(navBarViewModel: NavBarViewModel = getViewModel()) {
                     navBarViewModel.setNavBarVisible(argumentUserId == null || argumentUserId == authService.currentUser?.uid)
                 }
 
-                else -> navBarViewModel.setNavBarVisible(true)
+                else -> navBarViewModel.setNavBarVisible(false)
             }
         }
     }

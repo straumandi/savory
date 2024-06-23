@@ -3,11 +3,8 @@ package com.example.savory.services
 import com.example.savory.models.Recipe
 import com.example.savory.models.User
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.firestore.toObject
 
 class RecipeService(
     private val db: FirebaseFirestore,
@@ -46,7 +43,8 @@ class RecipeService(
                     db.collection("users").document(userId).collection("favorites")
                         .get()
                         .addOnSuccessListener { favoritesSnapshot ->
-                            val favoriteRecipeIds = favoritesSnapshot.documents.map { it.id }.toSet()
+                            val favoriteRecipeIds =
+                                favoritesSnapshot.documents.map { it.id }.toSet()
                             val recipes = snapshot?.documents?.mapNotNull { document ->
                                 document.toObject(Recipe::class.java)?.copy(
                                     recipeId = document.id,
@@ -70,16 +68,33 @@ class RecipeService(
         onSuccess: (Recipe?) -> Unit,
         onFailure: (Exception) -> Unit
     ) {
-        db.collection("recipes")
-            .document(recipeId)
-            .get()
-            .addOnSuccessListener { documentSnapshot ->
-                val recipe = documentSnapshot.toObject(Recipe::class.java)?.copy(
-                    recipeId = documentSnapshot.id
+        val currentUser = firebaseAuth.currentUser
+        val userId = currentUser?.uid
+
+        val recipeRef = db.collection("recipes").document(recipeId)
+
+        db.runTransaction { transaction ->
+            val recipeSnapshot = transaction.get(recipeRef)
+            val recipe = recipeSnapshot.toObject(Recipe::class.java)?.copy(
+                recipeId = recipeSnapshot.id
+            )
+
+            if (userId != null && recipe != null) {
+                val userFavoriteSnapshot = transaction.get(
+                    db.collection("users").document(userId).collection("favorites")
+                        .document(recipeId)
                 )
-                onSuccess(recipe)
+                if (userFavoriteSnapshot.exists()) {
+                    recipe.isFavorite = true
+                }
             }
-            .addOnFailureListener { onFailure(it) }
+
+            recipe
+        }.addOnSuccessListener { recipe ->
+            onSuccess(recipe)
+        }.addOnFailureListener { e ->
+            onFailure(e)
+        }
     }
 
     fun fetchCategories(
@@ -99,7 +114,11 @@ class RecipeService(
             }
     }
 
-    fun toggleFavorite(recipeId: String, onSuccess: (Recipe) -> Unit, onFailure: (Exception) -> Unit) {
+    fun toggleFavorite(
+        recipeId: String,
+        onSuccess: (Recipe) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
         val currentUser = firebaseAuth.currentUser
         val userId = currentUser?.uid ?: throw Exception("User not authenticated")
 
@@ -111,7 +130,8 @@ class RecipeService(
         db.runTransaction { transaction ->
             val userFavoriteSnapshot = transaction.get(userFavoriteDoc)
             val recipeSnapshot = transaction.get(recipeRef)
-            val recipe = recipeSnapshot.toObject(Recipe::class.java) ?: throw Exception("Recipe not found")
+            val recipe =
+                recipeSnapshot.toObject(Recipe::class.java) ?: throw Exception("Recipe not found")
 
             if (userFavoriteSnapshot.exists()) {
                 // User is unfavoriting the recipe

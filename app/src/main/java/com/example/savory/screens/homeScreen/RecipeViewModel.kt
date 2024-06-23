@@ -1,3 +1,4 @@
+import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,21 +71,23 @@ class RecipeViewModel(
 
     fun toggleFavorite(recipe: Recipe) {
         viewModelScope.launch {
-            recipeService.toggleFavorite(
-                recipe,
-                onSuccess = {
-                    // Update the local state
-                    val updatedRecipes = _recipes.value.map {
-                        if (it.recipeId == recipe.recipeId) {
-                            it.copy(isFavorite = !it.isFavorite, favoritesCount = if (it.isFavorite) it.favoritesCount - 1 else it.favoritesCount + 1)
-                        } else {
-                            it
+            recipe.recipeId?.let {
+                recipeService.toggleFavorite(
+                    it,
+                    onSuccess = {
+                        // Update the local state
+                        val updatedRecipes = _recipes.value.map {
+                            if (it.recipeId == recipe.recipeId) {
+                                it.copy(isFavorite = !it.isFavorite, favoritesCount = if (it.isFavorite) it.favoritesCount - 1 else it.favoritesCount + 1)
+                            } else {
+                                it
+                            }
                         }
-                    }
-                    _recipes.value = updatedRecipes
-                },
-                onFailure = { /* Handle error */ }
-            )
+                        _recipes.value = updatedRecipes
+                    },
+                    onFailure = { /* Handle error */ }
+                )
+            }
         }
     }
 }

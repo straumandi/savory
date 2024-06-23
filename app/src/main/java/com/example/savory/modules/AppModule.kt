@@ -30,7 +30,7 @@ val appModule = module {
     viewModel { ProfileViewModel(get(), get()) }
     viewModel { RegisterViewModel(get()) }
     viewModel { RecipeViewModel(get()) }
-    viewModel { RecipeDetailViewModel(get()) }
+    viewModel { RecipeDetailViewModel(get(), get()) }
     viewModel { ForgotPasswordViewModel(get()) }
     viewModel { CreateRecipeViewModel(get()) }
     viewModel { NavBarViewModel() }

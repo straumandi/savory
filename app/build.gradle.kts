@@ -76,6 +76,7 @@ dependencies {
     implementation("com.airbnb.android:lottie-compose:6.4.1")
     implementation("com.google.accompanist:accompanist-pager:0.20.2")
     implementation("com.google.accompanist:accompanist-pager-indicators:0.20.2")
+    implementation("com.google.accompanist:accompanist-flowlayout:0.26.2-beta")
     implementation(libs.androidx.compose.material)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

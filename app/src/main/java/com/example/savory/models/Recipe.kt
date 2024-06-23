@@ -9,7 +9,7 @@ data class Recipe(
     val cookTime: Int,
     val createdAt: Timestamp,
     val description: String,
-    val favoritesCount: Int,
+    var favoritesCount: Int,
     var isFavorite: Boolean,
     val imageUrl: String,
     val ingredients: List<String>,

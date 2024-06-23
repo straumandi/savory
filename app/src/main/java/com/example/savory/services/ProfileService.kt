@@ -15,6 +15,25 @@ class ProfileService(
     private val storageRef: FirebaseStorage
 ) {
 
+    fun fetchUserById(
+        userId: String,
+        onSuccess: (User) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        db.collection("users").document(userId).get()
+            .addOnSuccessListener { document ->
+                if (document.exists()) {
+                    val user = document.toObject(User::class.java)
+                    user?.let { onSuccess(it) }
+                } else {
+                    onFailure(Exception("User not found"))
+                }
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception)
+            }
+    }
+    
     fun fetchUser(
         onSuccess: (User) -> Unit,
         onFailure: (Exception) -> Unit

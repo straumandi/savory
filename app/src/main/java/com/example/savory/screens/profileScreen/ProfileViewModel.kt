@@ -19,13 +19,11 @@ class ProfileViewModel(
     var errorMessage = mutableStateOf<String?>(null)
     var successMessage = mutableStateOf<String?>(null)
 
-    init {
-        fetchUserProfile()
-    }
+    val currentUser = authService.currentUser
 
-    private fun fetchUserProfile() {
+    fun fetchUserProfile(userId: String) {
         viewModelScope.launch {
-            profileService.fetchUser(onSuccess = {
+            profileService.fetchUserById(userId, onSuccess = {
                 _profileData.value = it
                 isLoading.value = false
             }, onFailure = {

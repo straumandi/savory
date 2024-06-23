@@ -1,5 +1,6 @@
 package com.example.savory.modules
 
+import NavBarViewModel
 import RecipeViewModel
 import com.example.savory.screens.createRecipeScreen.CreateRecipeViewModel
 import com.example.savory.screens.forgotPasswordScreen.ForgotPasswordViewModel
@@ -32,4 +33,5 @@ val appModule = module {
     viewModel { RecipeDetailViewModel(get()) }
     viewModel { ForgotPasswordViewModel(get()) }
     viewModel { CreateRecipeViewModel(get()) }
+    viewModel { NavBarViewModel() }
 }

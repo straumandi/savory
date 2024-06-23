@@ -51,13 +51,20 @@ import com.example.savory.models.User as UserProfile
 @Composable
 fun ProfileScreen(
     navController: NavController,
+    userId: String? = null,
     profileViewModel: ProfileViewModel = getViewModel(),
 ) {
+    val currentUser = profileViewModel.currentUser
+    val resolvedUserId = userId ?: currentUser?.uid ?: return
     val userProfileState by profileViewModel.profileData
     val isLoading by profileViewModel.isLoading
     val successMessage by profileViewModel.successMessage
     val errorMessage by profileViewModel.errorMessage
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(resolvedUserId) {
+        profileViewModel.fetchUserProfile(resolvedUserId)
+    }
 
     LaunchedEffect(successMessage) {
         successMessage?.let {
@@ -73,21 +80,28 @@ fun ProfileScreen(
         }
     }
 
-    Scaffold(topBar = {
-        CenterAlignedTopAppBar(
-            title = {
-                Text(
-                    stringResource(R.string.profile)
-                )
-            },
-        )
-    }, snackbarHost = { SnackbarHost(hostState = snackbarHostState) }, floatingActionButton = {
-        FloatingActionButton(containerColor = Primary, onClick = {
-            navController.navigate(Screens.ProfileEdit.route)
-        }) {
-            Icon(Icons.Default.Edit, contentDescription = null)
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(stringResource(R.string.profile))
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        floatingActionButton = {
+            if (currentUser?.uid == resolvedUserId) {
+                FloatingActionButton(
+                    containerColor = Primary,
+                    onClick = {
+                        navController.navigate(Screens.ProfileEdit.route)
+                    }
+                ) {
+                    Icon(Icons.Default.Edit, contentDescription = null)
+                }
+            }
         }
-    }) { paddingValues ->
+    ) { paddingValues ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -97,12 +111,16 @@ fun ProfileScreen(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 userProfileState?.let { userProfile ->
-                    ProfileContent(userProfile, onLogOut = {
-                        profileViewModel.logout()
-                        navController.navigate(Screens.Login.route) {
-                            popUpTo(0) { inclusive = true }
-                        }
-                    })
+                    ProfileContent(
+                        userProfile,
+                        onLogOut = {
+                            profileViewModel.logout()
+                            navController.navigate(Screens.Login.route) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        },
+                        showLogout = currentUser?.uid == resolvedUserId,
+                    )
                 } ?: run {
                     Text(
                         stringResource(R.string.profile_not_found),
@@ -115,7 +133,11 @@ fun ProfileScreen(
 }
 
 @Composable
-fun ProfileContent(userProfile: UserProfile, onLogOut: () -> Unit = {}) {
+fun ProfileContent(
+    userProfile: UserProfile,
+    onLogOut: () -> Unit = {},
+    showLogout: Boolean = true.not()
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -131,19 +153,21 @@ fun ProfileContent(userProfile: UserProfile, onLogOut: () -> Unit = {}) {
             Spacer(modifier = Modifier.size(16.dp))
             ProfileDetails(userProfile)
         }
-        Button(
-            onClick = {
-                onLogOut()
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = Color.White,
-            ),
-        ) {
-            Text(text = stringResource(R.string.log_out))
+        if (showLogout) {
+            Button(
+                onClick = {
+                    onLogOut()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text(text = stringResource(R.string.log_out))
+            }
         }
     }
 }

@@ -10,6 +10,8 @@ class AuthService(private val firebaseAuth: FirebaseAuth, private val db: Fireba
 
     val isLoggedIn = mutableStateOf(firebaseAuth.currentUser != null)
 
+    val currentUser get() = firebaseAuth.currentUser
+
     fun signIn(
         email: String,
         password: String,

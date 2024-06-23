@@ -1,5 +1,6 @@
 package com.example.savory.screens.recipeDetailScreen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.savory.R
+import com.example.savory.Screens
 import org.koin.androidx.compose.getViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,7 +92,7 @@ fun RecipeDetailScreen(
 
                         // Recipe Title
                         Text(
-                            text = recipe!!.title ?: "",
+                            text = recipe!!.title,
                             modifier = Modifier.fillMaxWidth(),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
@@ -100,7 +102,7 @@ fun RecipeDetailScreen(
 
                         // Recipe Description
                         Text(
-                            text = recipe!!.description ?: "",
+                            text = recipe!!.description,
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -112,12 +114,11 @@ fun RecipeDetailScreen(
                                 Text(
                                     text = stringResource(R.string.recipe_by, author!!.username),
                                     fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = stringResource(R.string.contact, author!!.email),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Normal
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.clickable {
+                                        val route = Screens.Profile.createRoute(recipe?.authorId)
+                                        navController.navigate(route)
+                                    }
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                             }
@@ -133,7 +134,7 @@ fun RecipeDetailScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
 
-                    items(recipe!!.ingredients ?: emptyList()) { ingredient ->
+                    items(recipe!!.ingredients) { ingredient ->
                         Text(text = "- $ingredient")
                     }
 

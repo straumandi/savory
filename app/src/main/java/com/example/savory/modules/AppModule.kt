@@ -1,7 +1,7 @@
 package com.example.savory.modules
 
-import NavBarViewModel
 import RecipeViewModel
+import com.example.savory.NavBarViewModel
 import com.example.savory.screens.createRecipeScreen.CreateRecipeViewModel
 import com.example.savory.screens.forgotPasswordScreen.ForgotPasswordViewModel
 import com.example.savory.screens.loginScreen.LoginViewModel

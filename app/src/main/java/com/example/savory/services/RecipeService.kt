@@ -46,10 +46,14 @@ class RecipeService(
                             val favoriteRecipeIds =
                                 favoritesSnapshot.documents.map { it.id }.toSet()
                             val recipes = snapshot?.documents?.mapNotNull { document ->
-                                document.toObject(Recipe::class.java)?.copy(
-                                    recipeId = document.id,
-                                    isFavorite = favoriteRecipeIds.contains(document.id)
-                                )
+                                try {
+                                    document.toObject(Recipe::class.java)?.copy(
+                                        recipeId = document.id,
+                                        isFavorite = favoriteRecipeIds.contains(document.id)
+                                    )
+                                } catch (e: Exception) {
+                                    null
+                                }
                             } ?: emptyList()
                             onSuccess(recipes)
                         }
@@ -73,27 +77,30 @@ class RecipeService(
 
         val recipeRef = db.collection("recipes").document(recipeId)
 
-        db.runTransaction { transaction ->
-            val recipeSnapshot = transaction.get(recipeRef)
-            val recipe = recipeSnapshot.toObject(Recipe::class.java)?.copy(
+        recipeRef.addSnapshotListener { recipeSnapshot, exception ->
+            if (exception != null) {
+                onFailure(exception)
+                return@addSnapshotListener
+            }
+
+            val recipe = recipeSnapshot?.toObject(Recipe::class.java)?.copy(
                 recipeId = recipeSnapshot.id
             )
 
             if (userId != null && recipe != null) {
-                val userFavoriteSnapshot = transaction.get(
-                    db.collection("users").document(userId).collection("favorites")
-                        .document(recipeId)
-                )
-                if (userFavoriteSnapshot.exists()) {
-                    recipe.isFavorite = true
-                }
+                db.collection("users").document(userId).collection("favorites")
+                    .document(recipeId)
+                    .get()
+                    .addOnSuccessListener { userFavoriteSnapshot ->
+                        if (userFavoriteSnapshot.exists()) {
+                            recipe.isFavorite = true
+                        }
+                        onSuccess(recipe)
+                    }
+                    .addOnFailureListener { onFailure(it) }
+            } else {
+                onSuccess(recipe)
             }
-
-            recipe
-        }.addOnSuccessListener { recipe ->
-            onSuccess(recipe)
-        }.addOnFailureListener { e ->
-            onFailure(e)
         }
     }
 
@@ -110,7 +117,7 @@ class RecipeService(
                 val categories = snapshot?.documents?.mapNotNull { document ->
                     document.getString("category")
                 } ?: emptyList()
-                onSuccess(categories)
+                onSuccess(categories.distinct())
             }
     }
 

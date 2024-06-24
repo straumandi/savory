@@ -16,16 +16,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +38,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
@@ -49,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
+import com.example.savory.R
 import com.example.savory.Screens
 import com.example.savory.models.Recipe
 import org.koin.androidx.compose.getViewModel
@@ -60,29 +60,22 @@ fun HomeScreen(
     recipeViewModel: RecipeViewModel = getViewModel()
 ) {
     var searchText by remember { mutableStateOf(TextFieldValue("")) }
-    val recipes by recipeViewModel.recipes
+    val recipes by recipeViewModel.filteredRecipes
     val categories by recipeViewModel.categories
 
     Column {
-        // Search Bar
-        BasicTextField(
+        OutlinedTextField(
             value = searchText,
-            onValueChange = { searchText = it },
+            onValueChange = {
+                searchText = it
+                recipeViewModel.searchRecipes(it.text)
+            },
+            label = { Text(stringResource(R.string.search_recipes)) },
+            singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
-                .background(Color.LightGray, shape = MaterialTheme.shapes.small)
-                .padding(8.dp),
-            decorationBox = { innerTextField ->
-                Row(Modifier.padding(8.dp)) {
-                    if (searchText.text.isEmpty()) {
-                        Text("Search recipes", color = Color.Gray)
-                    }
-                    innerTextField()
-                }
-            }
+                .padding(16.dp),
         )
-
 
         // Horizontal swipeable filters
         LazyRow(

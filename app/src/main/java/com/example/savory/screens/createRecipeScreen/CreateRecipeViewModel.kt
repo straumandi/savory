@@ -18,8 +18,8 @@ class CreateRecipeViewModel(private val recipeService: RecipeService) : ViewMode
     private val _imageUriState = mutableStateOf<Uri?>(null)
     val imageUriState: State<Uri?> = _imageUriState
 
-    private val _isUploadingImage = MutableStateFlow(false)
-    val isUploadingImage: StateFlow<Boolean> = _isUploadingImage
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading
 
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage
@@ -55,19 +55,24 @@ class CreateRecipeViewModel(private val recipeService: RecipeService) : ViewMode
     ) {
         viewModelScope.launch {
             try {
-                _isUploadingImage.value = true
+                _isLoading.value = true
                 val imageUrl = _imageUriState.value?.let { uploadImage(it) }
 
                 recipeService.createRecipe(
                     recipe = recipe.copy(imageUrl = imageUrl ?: ""),
-                    onSuccess = onSuccess,
-                    onFailure = onFailure
+                    onSuccess = {
+                        _isLoading.value = false
+                        onSuccess()
+                    },
+                    onFailure = {
+                        _isLoading.value = false
+                        onFailure(it)
+                    }
                 )
             } catch (e: Exception) {
+                _isLoading.value = false
                 _errorMessage.value = e.message
                 onFailure(e)
-            } finally {
-                _isUploadingImage.value = false
             }
         }
     }

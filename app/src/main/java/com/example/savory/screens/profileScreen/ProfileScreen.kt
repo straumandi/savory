@@ -145,7 +145,7 @@ fun ProfileScreen(
                         } else {
                             item {
                                 Text(
-                                    text = "You have no favorite recipes yet.",
+                                    text = stringResource(R.string.no_favorites_yet),
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.padding(16.dp)
                                 )
@@ -155,7 +155,11 @@ fun ProfileScreen(
                         if (ownRecipes.isNotEmpty()) {
                             item {
                                 RecipesSection(
-                                    title = if (isCurrentUser) "Your Recipes" else "${userProfile.username}'s Recipes",
+                                    title = if (isCurrentUser) {
+                                        stringResource(R.string.your_recipes)
+                                    } else {
+                                        stringResource(R.string.users_recipes, userProfile.username)
+                                    },
                                     recipes = ownRecipes,
                                     onRecipeClick = { recipeId ->
                                         navController.navigate(

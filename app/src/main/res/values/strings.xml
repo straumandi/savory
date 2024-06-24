@@ -35,4 +35,7 @@
     <string name="contact">Contact: %1$s</string>
     <string name="ingredients">Ingredients</string>
     <string name="instructions">Instructions</string>
+    <string name="no_favorites_yet">You have no favorite recipes yet.</string>
+    <string name="your_recipes">Your Recipes</string>
+    <string name="users_recipes">%1$s\'s Recipes</string>
 </resources>

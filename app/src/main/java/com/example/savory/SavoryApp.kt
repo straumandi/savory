@@ -1,3 +1,8 @@
+// SavoryApp.kt
+// This file contains the SavoryApp class that extends the Application class. This class is used to initialize Koin (Dependency Injection) in the app.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory
 
 import android.app.Application

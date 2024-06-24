@@ -1,3 +1,10 @@
+// ProfileTopBar.kt
+// This file contains the ProfileTopAppBar composable that is used to display the top app bar in the profile screen.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.profileScreen.widgets
+
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack

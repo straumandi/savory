@@ -1,3 +1,10 @@
+// ProfileHeader.kt
+// This file contains the ProfileHeader composable that is used to display the header of a user profile in the profile screen.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.profileScreen.widgets
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer

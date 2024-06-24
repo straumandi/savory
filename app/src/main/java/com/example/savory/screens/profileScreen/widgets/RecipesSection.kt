@@ -1,3 +1,10 @@
+// RecipesSection.kt
+// This file contains the RecipesSection composable that is used to display a section of recipes in the profile screen.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.profileScreen.widgets
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding

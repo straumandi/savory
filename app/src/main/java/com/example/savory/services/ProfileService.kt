@@ -1,3 +1,8 @@
+// ProfileService.kt
+// This file contains the ProfileService class that is responsible for fetching and updating user data from Firestore.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.services
 
 import android.net.Uri

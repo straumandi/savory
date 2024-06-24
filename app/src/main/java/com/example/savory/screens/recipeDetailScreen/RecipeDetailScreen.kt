@@ -1,7 +1,10 @@
+// RecipeDetailScreen.kt
+// This file contains the RecipeDetailScreen composable that is used to display the details of a recipe.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.recipeDetailScreen
 
-import RecipeInfoItem
-import SectionTitle
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,6 +59,8 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.savory.R
 import com.example.savory.Screens
+import com.example.savory.screens.recipeDetailScreen.widgets.RecipeInfoItem
+import com.example.savory.screens.recipeDetailScreen.widgets.SectionTitle
 import com.google.accompanist.flowlayout.FlowRow
 import org.koin.androidx.compose.getViewModel
 import java.text.SimpleDateFormat

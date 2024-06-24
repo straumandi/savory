@@ -1,3 +1,10 @@
+// LogOutButton.kt
+// This file contains the LogoutButton composable that is used to display a logout button in the profile screen.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.profileScreen.widgets
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults

@@ -1,3 +1,8 @@
+// ProfileViewModel.kt
+// This file contains the ProfileViewModel class that is used to manage the profile screen's data.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.profileScreen
 
 import androidx.compose.runtime.State

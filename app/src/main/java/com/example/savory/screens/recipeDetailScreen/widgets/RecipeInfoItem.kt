@@ -1,3 +1,5 @@
+package com.example.savory.screens.recipeDetailScreen.widgets
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme

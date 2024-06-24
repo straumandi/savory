@@ -1,3 +1,8 @@
+// MainActivity.kt
+// This file contains the MainActivity class that is the entry point of the app.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory
 
 import android.annotation.SuppressLint

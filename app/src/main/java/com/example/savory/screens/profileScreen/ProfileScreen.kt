@@ -1,11 +1,10 @@
+// ProfileScreen.kt
+// This file contains the ProfileScreen composable that is used to display the profile screen.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.profileScreen
 
-import LogoutButton
-import ProfileBio
-import ProfileHeader
-import ProfileStats
-import ProfileTopAppBar
-import RecipesSection
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -36,9 +34,14 @@ import com.example.savory.R
 import com.example.savory.Screens
 import com.example.savory.models.Recipe
 import com.example.savory.models.User
+import com.example.savory.screens.profileScreen.widgets.LogoutButton
+import com.example.savory.screens.profileScreen.widgets.ProfileBio
+import com.example.savory.screens.profileScreen.widgets.ProfileHeader
+import com.example.savory.screens.profileScreen.widgets.ProfileStats
+import com.example.savory.screens.profileScreen.widgets.ProfileTopAppBar
+import com.example.savory.screens.profileScreen.widgets.RecipesSection
 import org.koin.androidx.compose.getViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     navController: NavController,

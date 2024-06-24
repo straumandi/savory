@@ -24,12 +24,16 @@ class ProfileViewModel(
     private val _favoriteRecipes = mutableStateOf<List<Recipe>>(emptyList())
     val favoriteRecipes: State<List<Recipe>> = _favoriteRecipes
 
+    private val _ownRecipes = mutableStateOf<List<Recipe>>(emptyList())
+    val ownRecipes: State<List<Recipe>> = _ownRecipes
+
     fun fetchUserProfile(userId: String) {
         viewModelScope.launch {
             profileService.fetchUserById(userId, onSuccess = {
                 _profileData.value = it
                 isLoading.value = false
                 fetchFavoriteRecipes(userId)
+                fetchOwnRecipes(userId)
             }, onFailure = {
                 errorMessage.value = it.localizedMessage
                 isLoading.value = false
@@ -42,6 +46,16 @@ class ProfileViewModel(
             userId = userId,
             onSuccess = { recipes ->
                 _favoriteRecipes.value = recipes
+            },
+            onFailure = { error -> errorMessage.value = error.localizedMessage },
+        )
+    }
+
+    private fun fetchOwnRecipes(userId: String) {
+        profileService.fetchOwnRecipes(
+            userId = userId,
+            onSuccess = { recipes ->
+                _ownRecipes.value = recipes
             },
             onFailure = { error -> errorMessage.value = error.localizedMessage },
         )

@@ -67,10 +67,13 @@ fun ProfileScreen(
     val resolvedUserId = userId ?: currentUser?.uid ?: return
     val userProfileState by profileViewModel.profileData
     val favoriteRecipes by profileViewModel.favoriteRecipes
+    val ownRecipes by profileViewModel.ownRecipes
     val isLoading by profileViewModel.isLoading
     val successMessage by profileViewModel.successMessage
     val errorMessage by profileViewModel.errorMessage
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val isCurrentUser = currentUser?.uid == resolvedUserId
 
     LaunchedEffect(resolvedUserId) {
         profileViewModel.fetchUserProfile(resolvedUserId)
@@ -122,22 +125,21 @@ fun ProfileScreen(
                             ProfileDetails(
                                 userProfile,
                                 navController,
-                                currentUser?.uid == resolvedUserId
+                                isCurrentUser
                             )
                         }
                         if (favoriteRecipes.isNotEmpty()) {
                             item {
-                                FavoriteRecipesSection(
-                                    favoriteRecipes = favoriteRecipes,
+                                RecipesSection(
+                                    title = "Favorite Recipes",
+                                    recipes = favoriteRecipes,
                                     onRecipeClick = { recipeId ->
                                         navController.navigate(
-                                            Screens.RecipeDetail.createRoute(
-                                                recipeId
-                                            )
+                                            Screens.RecipeDetail.createRoute(recipeId)
                                         )
                                     },
                                     onFavoriteToggle = {},
-                                    isCurrentUser = currentUser?.uid == resolvedUserId,
+                                    isCurrentUser = isCurrentUser,
                                 )
                             }
                         } else {
@@ -149,6 +151,31 @@ fun ProfileScreen(
                                 )
                             }
                         }
+
+                        if (ownRecipes.isNotEmpty()) {
+                            item {
+                                RecipesSection(
+                                    title = if (isCurrentUser) "Your Recipes" else "${userProfile.username}'s Recipes",
+                                    recipes = ownRecipes,
+                                    onRecipeClick = { recipeId ->
+                                        navController.navigate(
+                                            Screens.RecipeDetail.createRoute(recipeId)
+                                        )
+                                    },
+                                    onFavoriteToggle = null,
+                                    isCurrentUser = isCurrentUser,
+                                )
+                            }
+                        } else {
+                            item {
+                                Text(
+                                    text = "You have not made any recipes yet.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        }
+
                         if (currentUser?.uid == resolvedUserId) {
                             item {
                                 Button(
@@ -268,15 +295,16 @@ fun ProfileText(label: String, value: String) {
 }
 
 @Composable
-fun FavoriteRecipesSection(
-    favoriteRecipes: List<Recipe>,
+fun RecipesSection(
+    title: String,
+    recipes: List<Recipe>,
     onRecipeClick: (String) -> Unit,
-    onFavoriteToggle: (Recipe) -> Unit,
+    onFavoriteToggle: ((Recipe) -> Unit)?,
     isCurrentUser: Boolean,
 ) {
     Column {
         Text(
-            text = "Favorite Recipes",
+            text = title,
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(16.dp)
         )
@@ -288,13 +316,15 @@ fun FavoriteRecipesSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(
-                count = favoriteRecipes.size,
-                key = { index -> favoriteRecipes[index].recipeId!! },
+                count = recipes.size,
+                key = { index -> recipes[index].recipeId!! },
                 itemContent = { index ->
-                    val recipe = favoriteRecipes[index]
+                    val recipe = recipes[index]
                     CompactRecipeCard(
                         recipe = recipe,
-                        onFavoriteToggle = { onFavoriteToggle(recipe) },
+                        onFavoriteToggle = if (isCurrentUser && onFavoriteToggle != null) {
+                            { onFavoriteToggle(recipe) }
+                        } else null,
                         onClick = { recipe.recipeId?.let { onRecipeClick(it) } },
                         isCurrentUser = isCurrentUser,
                     )
@@ -307,7 +337,7 @@ fun FavoriteRecipesSection(
 @Composable
 fun CompactRecipeCard(
     recipe: Recipe,
-    onFavoriteToggle: () -> Unit,
+    onFavoriteToggle: (() -> Unit)?,
     onClick: () -> Unit,
     isCurrentUser: Boolean
 ) {
@@ -344,7 +374,7 @@ fun CompactRecipeCard(
             modifier = Modifier.padding(bottom = 4.dp)
         )
 
-        if (isCurrentUser) {
+        if (isCurrentUser && onFavoriteToggle != null) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween

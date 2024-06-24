@@ -1,10 +1,10 @@
 package com.example.savory.screens.profileScreen
 
-import RecipeCard
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,11 +16,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -43,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImagePainter
@@ -64,10 +69,13 @@ fun ProfileScreen(
     val resolvedUserId = userId ?: currentUser?.uid ?: return
     val userProfileState by profileViewModel.profileData
     val favoriteRecipes by profileViewModel.favoriteRecipes
+    val ownRecipes by profileViewModel.ownRecipes
     val isLoading by profileViewModel.isLoading
     val successMessage by profileViewModel.successMessage
     val errorMessage by profileViewModel.errorMessage
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val isCurrentUser = currentUser?.uid == resolvedUserId
 
     LaunchedEffect(resolvedUserId) {
         profileViewModel.fetchUserProfile(resolvedUserId)
@@ -109,39 +117,102 @@ fun ProfileScreen(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 userProfileState?.let { userProfile ->
-                    Column {
-                        if (favoriteRecipes.isNotEmpty()) {
-                            // Display favorite recipes
-                            FavoriteRecipesSection(
-                                favoriteRecipes = favoriteRecipes,
-                                onRecipeClick = { recipeId ->
-                                    navController.navigate(Screens.RecipeDetail.createRoute(recipeId))
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Top
+                    ) {
+                        item {
+                            ProfileContent(
+                                userProfile,
+                                onLogOut = {
+                                    profileViewModel.logout()
+                                    navController.navigate(Screens.Login.route) {
+                                        popUpTo(0) { inclusive = true }
+                                    }
                                 },
-                                onFavoriteToggle = {},
+                                showLogout = currentUser?.uid == resolvedUserId,
+                                navController = navController,
                                 isCurrentUser = currentUser?.uid == resolvedUserId,
-                            )
-                        } else {
-                            Text(
-                                text = "You have no favorite recipes yet.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(16.dp)
+                                isFollowing = profileViewModel.isFollowing.value,
+                                onFollowToggle = { profileViewModel.toggleFollow(resolvedUserId) }
                             )
                         }
-                        ProfileContent(
-                            userProfile,
-                            onLogOut = {
-                                profileViewModel.logout()
-                                navController.navigate(Screens.Login.route) {
-                                    popUpTo(0) { inclusive = true }
-                                }
-                            },
-                            showLogout = currentUser?.uid == resolvedUserId,
-                            navController = navController,
-                            isCurrentUser = currentUser?.uid == resolvedUserId,
-                            isFollowing = profileViewModel.isFollowing.value,
-                            onFollowToggle = { profileViewModel.toggleFollow(resolvedUserId) }
-                        )
+                        if (favoriteRecipes.isNotEmpty()) {
+                            item {
+                                RecipesSection(
+                                    title = stringResource(R.string.favorite_recipes),
+                                    recipes = favoriteRecipes,
+                                    onRecipeClick = { recipeId ->
+                                        navController.navigate(
+                                            Screens.RecipeDetail.createRoute(recipeId)
+                                        )
+                                    },
+                                    onFavoriteToggle = {},
+                                    isCurrentUser = isCurrentUser,
+                                )
+                            }
+                        } else {
+                            item {
+                                Text(
+                                    text = stringResource(R.string.no_favorites_yet),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        }
 
+                        if (ownRecipes.isNotEmpty()) {
+                            item {
+                                RecipesSection(
+                                    title = if (isCurrentUser) {
+                                        stringResource(R.string.your_recipes)
+                                    } else {
+                                        stringResource(R.string.users_recipes, userProfile.username)
+                                    },
+                                    recipes = ownRecipes,
+                                    onRecipeClick = { recipeId ->
+                                        navController.navigate(
+                                            Screens.RecipeDetail.createRoute(recipeId)
+                                        )
+                                    },
+                                    onFavoriteToggle = null,
+                                    isCurrentUser = isCurrentUser,
+                                )
+                            }
+                        } else {
+                            item {
+                                Text(
+                                    text = "You have not made any recipes yet.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        }
+
+                        if (currentUser?.uid == resolvedUserId) {
+                            item {
+                                Button(
+                                    onClick = {
+                                        profileViewModel.logout()
+                                        navController.navigate(Screens.Login.route) {
+                                            popUpTo(0) { inclusive = true }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = Color.White,
+                                    ),
+                                ) {
+                                    Text(text = stringResource(R.string.log_out))
+                                }
+                            }
+                        }
                     }
                 } ?: run {
                     Text(
@@ -177,7 +248,7 @@ fun ProfileContent(
         ) {
             ProfilePicture(userProfile.profilePicture)
             Spacer(modifier = Modifier.size(16.dp))
-            ProfileDetails(userProfile, navController)
+            ProfileDetails(userProfile, navController, isCurrentUser)
 
             if (!isCurrentUser) {
                 Spacer(modifier = Modifier.size(16.dp))
@@ -200,20 +271,6 @@ fun ProfileContent(
                 ) {
                     Text(text = if (isFollowing) "Unfollow" else "Follow")
                 }
-            }
-        }
-        if (showLogout) {
-            Button(
-                onClick = onLogOut,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
-            ) {
-                Text(text = stringResource(R.string.log_out))
             }
         }
     }
@@ -246,7 +303,7 @@ fun ProfilePicture(profilePicture: String?) {
 }
 
 @Composable
-fun ProfileDetails(userProfile: UserProfile, navController: NavController) {
+fun ProfileDetails(userProfile: UserProfile, navController: NavController, isCurrentUser: Boolean) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -263,13 +320,15 @@ fun ProfileDetails(userProfile: UserProfile, navController: NavController) {
         ) {
             ProfileText(label = "Followers", value = userProfile.followersCount.toString())
             ProfileText(label = "Following", value = userProfile.followingCount.toString())
-            IconButton(onClick = {
-                navController.navigate(Screens.ProfileEdit.route)
-            }) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = "Edit Profile",
-                )
+            if (isCurrentUser) {
+                IconButton(onClick = {
+                    navController.navigate(Screens.ProfileEdit.route)
+                }) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit Profile",
+                    )
+                }
             }
         }
         Spacer(modifier = Modifier.size(16.dp))
@@ -303,15 +362,16 @@ fun ProfileText(label: String, value: String) {
 }
 
 @Composable
-fun FavoriteRecipesSection(
-    favoriteRecipes: List<Recipe>,
+fun RecipesSection(
+    title: String,
+    recipes: List<Recipe>,
     onRecipeClick: (String) -> Unit,
-    onFavoriteToggle: (Recipe) -> Unit,
+    onFavoriteToggle: ((Recipe) -> Unit)?,
     isCurrentUser: Boolean,
 ) {
     Column {
         Text(
-            text = "Favorite Recipes",
+            text = title,
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(16.dp)
         )
@@ -323,18 +383,81 @@ fun FavoriteRecipesSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(
-                count = favoriteRecipes.size,
-                key = { index -> favoriteRecipes[index].recipeId!! },
+                count = recipes.size,
+                key = { index -> recipes[index].recipeId!! },
                 itemContent = { index ->
-                    val recipe = favoriteRecipes[index]
-                    RecipeCard(
+                    val recipe = recipes[index]
+                    CompactRecipeCard(
                         recipe = recipe,
-                        onFavoriteToggle = { onFavoriteToggle(recipe) },
+                        onFavoriteToggle = if (isCurrentUser && onFavoriteToggle != null) {
+                            { onFavoriteToggle(recipe) }
+                        } else null,
                         onClick = { recipe.recipeId?.let { onRecipeClick(it) } },
                         isCurrentUser = isCurrentUser,
                     )
                 }
             )
+        }
+    }
+}
+
+@Composable
+fun CompactRecipeCard(
+    recipe: Recipe,
+    onFavoriteToggle: (() -> Unit)?,
+    onClick: () -> Unit,
+    isCurrentUser: Boolean
+) {
+    Column(
+        modifier = Modifier
+            .width(150.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onClick)
+            .padding(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .height(100.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.Gray.copy(alpha = 0.2f)),
+            contentAlignment = Alignment.Center
+        ) {
+            val painter = rememberAsyncImagePainter(recipe.imageUrl)
+            Image(
+                painter = painter,
+                contentDescription = recipe.title,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = recipe.title,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
+
+        if (isCurrentUser && onFavoriteToggle != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(onClick = onFavoriteToggle) {
+                    Icon(
+                        imageVector = if (recipe.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        contentDescription = "Favorite",
+                        tint = if (recipe.isFavorite) Color.Red else Color.Gray
+                    )
+                }
+                Text(
+                    text = "${recipe.favoritesCount}",
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
+                )
+            }
         }
     }
 }

@@ -164,4 +164,23 @@ class ProfileService(
             }
             .addOnFailureListener { onResult(false) }
     }
+
+    fun fetchOwnRecipes(
+        userId: String,
+        onSuccess: (List<Recipe>) -> Unit,
+        onFailure: (Exception) -> Unit,
+    ) {
+        db.collection("recipes")
+            .whereEqualTo("authorId", userId)
+            .get()
+            .addOnSuccessListener { recipesSnapshot ->
+                val ownRecipes = recipesSnapshot.documents.map {
+                    it.toObject(Recipe::class.java)!!.copy(
+                        recipeId = it.id,
+                    )
+                }
+                onSuccess(ownRecipes)
+            }
+            .addOnFailureListener { onFailure(it) }
+    }
 }

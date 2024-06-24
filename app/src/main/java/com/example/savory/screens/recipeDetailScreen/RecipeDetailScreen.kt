@@ -1,5 +1,7 @@
 package com.example.savory.screens.recipeDetailScreen
 
+import RecipeInfoItem
+import SectionTitle
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -55,6 +56,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.savory.R
 import com.example.savory.Screens
+import com.google.accompanist.flowlayout.FlowRow
 import org.koin.androidx.compose.getViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -223,23 +225,20 @@ fun RecipeDetailScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // Tags
-                        com.google.accompanist.flowlayout.FlowRow(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             mainAxisSpacing = 8.dp,
                             crossAxisSpacing = 8.dp
                         ) {
                             recipe!!.tags.forEach { tag ->
                                 Chip(
-                                    onClick = { /* Handle tag click */ },
+                                    onClick = {},
                                     label = { Text(text = tag) }
                                 )
                             }
                         }
 
                         Spacer(modifier = Modifier.height(24.dp))
-
-                        // Ingredients Section
                         SectionTitle(title = stringResource(R.string.ingredients))
                     }
 
@@ -252,8 +251,6 @@ fun RecipeDetailScreen(
 
                     item {
                         Spacer(modifier = Modifier.height(24.dp))
-
-                        // Instructions Section
                         SectionTitle(title = stringResource(R.string.instructions))
                     }
 
@@ -302,31 +299,6 @@ fun RecipeDetailScreen(
             }
         }
     }
-}
-
-@Composable
-fun RecipeInfoItem(icon: ImageVector, label: String, value: String) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary
-        )
-        Text(text = label, fontSize = 12.sp, color = Color.Gray)
-        Text(text = value, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-fun SectionTitle(title: String) {
-    Text(
-        text = title,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
 }
 
 fun formatTimestamp(date: Date): String {

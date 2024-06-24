@@ -15,7 +15,7 @@ data class Recipe(
     val ingredients: List<String>,
     val instructions: List<String>,
     val prepTime: Int,
-    val servings: Int,
+    val servings: String,
     val tags: List<String>,
     val title: String,
     val updatedAt: Timestamp
@@ -33,7 +33,7 @@ data class Recipe(
         ingredients = emptyList(),
         instructions = emptyList(),
         prepTime = 0,
-        servings = 0,
+        servings = "0",
         tags = emptyList(),
         title = "",
         updatedAt = Timestamp.now()

@@ -245,10 +245,10 @@ fun CreateRecipeScreen(
                     .height(50.dp)
                     .padding(horizontal = 16.dp)
                     .align(Alignment.CenterHorizontally),
-                        colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = Color.White,
-            ),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.tertiary,
+                    contentColor = Color.White,
+                ),
                 onClick = {
                     if (
                         title.isNotBlank() && description.isNotBlank() && ingredients.isNotBlank() &&
@@ -262,7 +262,7 @@ fun CreateRecipeScreen(
                             category = selectedCategory,
                             prepTime = prepTime.toIntOrNull() ?: 0,
                             cookTime = cookTime.toIntOrNull() ?: 0,
-                            servings = servings.toIntOrNull() ?: 0,
+                            servings = servings,
                             ingredients = ingredients.split(",").map { it.trim() },
                             instructions = instructions.split(",").map { it.trim() },
                             tags = tags.split(",").map { it.trim() },

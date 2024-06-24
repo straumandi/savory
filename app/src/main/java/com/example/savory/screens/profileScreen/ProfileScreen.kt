@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import coil.compose.rememberAsyncImagePainter
 import com.example.savory.R
 import com.example.savory.Screens
 import com.example.savory.models.Recipe
@@ -147,7 +149,7 @@ fun ProfileContent(
                     item { Spacer(modifier = Modifier.height(16.dp)) }
                     item { ProfileBio(profile.bio) }
                     item { Spacer(modifier = Modifier.height(24.dp)) }
-                    item { RecipesSection(stringResource(R.string.favorite_recipes), favoriteRecipes, onRecipeClick, isCurrentUser) }
+                    item { RecipesSection(stringResource(R.string.favorite_recipes), favoriteRecipes, onRecipeClick, onFavoriteToggle = {}, isCurrentUser) }
                     item { Spacer(modifier = Modifier.height(24.dp)) }
                     item {
                         RecipesSection(
@@ -155,8 +157,9 @@ fun ProfileContent(
                             else stringResource(R.string.users_recipes, profile.username),
                             recipes = ownRecipes,
                             onRecipeClick = onRecipeClick,
-                            isCurrentUser = isCurrentUser
-                        )
+                            onFavoriteToggle = null,
+                            isCurrentUser = isCurrentUser,
+                            )
                     }
                     if (isCurrentUser) {
                         item {
@@ -309,6 +312,7 @@ fun RecipesSection(
     title: String,
     recipes: List<Recipe>,
     onRecipeClick: (String) -> Unit,
+    onFavoriteToggle: ((Recipe) -> Unit)?,
     isCurrentUser: Boolean
 ) {
     Column {
@@ -326,6 +330,9 @@ fun RecipesSection(
                     RecipeCard(
                         recipe = recipe,
                         onClick = { recipe.recipeId?.let { onRecipeClick(it) } },
+                        onFavoriteToggle = if (isCurrentUser && onFavoriteToggle != null) {
+                            { onFavoriteToggle(recipe) }
+                        } else null,
                         isCurrentUser = isCurrentUser
                     )
                 }
@@ -341,7 +348,12 @@ fun RecipesSection(
 }
 
 @Composable
-fun RecipeCard(recipe: Recipe, onClick: () -> Unit, isCurrentUser: Boolean) {
+fun RecipeCard(
+    recipe: Recipe,
+    onFavoriteToggle: (() -> Unit)?,
+    onClick: () -> Unit,
+    isCurrentUser: Boolean
+) {
     Card(
         modifier = Modifier
             .width(160.dp)
@@ -349,39 +361,56 @@ fun RecipeCard(recipe: Recipe, onClick: () -> Unit, isCurrentUser: Boolean) {
         shape = RoundedCornerShape(8.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column {
-            AsyncImage(
-                model = recipe.imageUrl,
-                contentDescription = recipe.title,
-                modifier = Modifier
-                    .height(120.dp)
-                    .fillMaxWidth(),
 
-                contentScale = ContentScale.Crop
-            )
-            Column(modifier = Modifier.padding(8.dp)) {
-                Text(
-                    text = recipe.title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+        Column(
+            modifier = Modifier
+                .width(150.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.tertiary)
+                .clickable(onClick = onClick)
+                .padding(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .height(100.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.Gray.copy(alpha = 0.2f)),
+                contentAlignment = Alignment.Center
+            ) {
+                val painter = rememberAsyncImagePainter(recipe.imageUrl)
+                Image(
+                    painter = painter,
+                    contentDescription = recipe.title,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                if (isCurrentUser) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = recipe.title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+
+            if (isCurrentUser && onFavoriteToggle != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    IconButton(onClick = onFavoriteToggle) {
                         Icon(
-                            Icons.Default.Favorite,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = recipe.favoritesCount.toString(),
-                            style = MaterialTheme.typography.bodySmall
+                            imageVector = if (recipe.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            contentDescription = "Favorite",
+                            tint = if (recipe.isFavorite) Color.Red else Color.Gray
                         )
                     }
+                    Text(
+                        text = "${recipe.favoritesCount}",
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
+                    )
                 }
             }
         }

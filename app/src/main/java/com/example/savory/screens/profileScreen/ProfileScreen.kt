@@ -131,7 +131,7 @@ fun ProfileScreen(
                         if (favoriteRecipes.isNotEmpty()) {
                             item {
                                 RecipesSection(
-                                    title = "Favorite Recipes",
+                                    title = stringResource(R.string.favorite_recipes),
                                     recipes = favoriteRecipes,
                                     onRecipeClick = { recipeId ->
                                         navController.navigate(

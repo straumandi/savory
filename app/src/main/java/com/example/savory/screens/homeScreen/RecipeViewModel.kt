@@ -1,4 +1,3 @@
-import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,14 +15,15 @@ import kotlinx.coroutines.launch
 
 class RecipeViewModel(
     private val recipeService: RecipeService = RecipeService(
-        FirebaseFirestore.getInstance(),
-        FirebaseAuth.getInstance()
+        FirebaseFirestore.getInstance(), FirebaseAuth.getInstance()
     )
 ) : ViewModel() {
     var isLoading by mutableStateOf(false)
     var errorMessage by mutableStateOf<String?>(null)
     private val _recipes = mutableStateOf<List<Recipe>>(emptyList())
-    var recipes: State<List<Recipe>> = _recipes
+
+    private val _filteredRecipes = mutableStateOf<List<Recipe>>(emptyList())
+    val filteredRecipes: State<List<Recipe>> = _filteredRecipes
 
     private val allRecipes = mutableListOf<Recipe>()
 
@@ -40,19 +40,17 @@ class RecipeViewModel(
     private fun fetchRecipes() {
         isLoading = true
         viewModelScope.launch {
-            recipeService.fetchRecipes(
-                onSuccess = {
-                    isLoading = false
-                    allRecipes.clear()
-                    allRecipes.addAll(it)
-                    _recipes.value = it
-                    updateCategories()
-                },
-                onFailure = {
-                    isLoading = false
-                    errorMessage = it.localizedMessage
-                }
-            )
+            recipeService.fetchRecipes(onSuccess = {
+                isLoading = false
+                allRecipes.clear()
+                allRecipes.addAll(it)
+                _recipes.value = it
+                _filteredRecipes.value = it
+                updateCategories()
+            }, onFailure = {
+                isLoading = false
+                errorMessage = it.localizedMessage
+            })
         }
     }
 
@@ -62,31 +60,43 @@ class RecipeViewModel(
     }
 
     fun filterRecipes(category: String) {
-        _recipes.value = if (category == "All" || category.isEmpty()) {
+        val filtered = if (category == "All" || category.isEmpty()) {
             allRecipes
         } else {
             allRecipes.filter { it.category == category }
         }
+        _filteredRecipes.value = filtered
+    }
+
+    fun searchRecipes(query: String) {
+        val filtered = if (query.isEmpty()) {
+            _recipes.value
+        } else {
+            _recipes.value.filter {
+                it.title.contains(query, ignoreCase = true)
+            }
+        }
+        _filteredRecipes.value = filtered
     }
 
     fun toggleFavorite(recipe: Recipe) {
         viewModelScope.launch {
             recipe.recipeId?.let {
-                recipeService.toggleFavorite(
-                    it,
-                    onSuccess = {
-                        // Update the local state
-                        val updatedRecipes = _recipes.value.map {
-                            if (it.recipeId == recipe.recipeId) {
-                                it.copy(isFavorite = !it.isFavorite, favoritesCount = if (it.isFavorite) it.favoritesCount - 1 else it.favoritesCount + 1)
-                            } else {
-                                it
-                            }
+                recipeService.toggleFavorite(it, onSuccess = {
+                    // Update the local state
+                    val updatedRecipes = _recipes.value.map {
+                        if (it.recipeId == recipe.recipeId) {
+                            it.copy(
+                                isFavorite = !it.isFavorite,
+                                favoritesCount = if (it.isFavorite) it.favoritesCount - 1 else it.favoritesCount + 1
+                            )
+                        } else {
+                            it
                         }
-                        _recipes.value = updatedRecipes
-                    },
-                    onFailure = { /* Handle error */ }
-                )
+                    }
+                    _recipes.value = updatedRecipes
+                    searchRecipes(query = "")
+                }, onFailure = { /* Handle error */ })
             }
         }
     }

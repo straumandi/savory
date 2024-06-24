@@ -73,27 +73,30 @@ class RecipeService(
 
         val recipeRef = db.collection("recipes").document(recipeId)
 
-        db.runTransaction { transaction ->
-            val recipeSnapshot = transaction.get(recipeRef)
-            val recipe = recipeSnapshot.toObject(Recipe::class.java)?.copy(
+        recipeRef.addSnapshotListener { recipeSnapshot, exception ->
+            if (exception != null) {
+                onFailure(exception)
+                return@addSnapshotListener
+            }
+
+            val recipe = recipeSnapshot?.toObject(Recipe::class.java)?.copy(
                 recipeId = recipeSnapshot.id
             )
 
             if (userId != null && recipe != null) {
-                val userFavoriteSnapshot = transaction.get(
-                    db.collection("users").document(userId).collection("favorites")
-                        .document(recipeId)
-                )
-                if (userFavoriteSnapshot.exists()) {
-                    recipe.isFavorite = true
-                }
+                db.collection("users").document(userId).collection("favorites")
+                    .document(recipeId)
+                    .get()
+                    .addOnSuccessListener { userFavoriteSnapshot ->
+                        if (userFavoriteSnapshot.exists()) {
+                            recipe.isFavorite = true
+                        }
+                        onSuccess(recipe)
+                    }
+                    .addOnFailureListener { onFailure(it) }
+            } else {
+                onSuccess(recipe)
             }
-
-            recipe
-        }.addOnSuccessListener { recipe ->
-            onSuccess(recipe)
-        }.addOnFailureListener { e ->
-            onFailure(e)
         }
     }
 

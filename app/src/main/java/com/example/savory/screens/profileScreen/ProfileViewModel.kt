@@ -24,16 +24,23 @@ class ProfileViewModel(
     private val _favoriteRecipes = mutableStateOf<List<Recipe>>(emptyList())
     val favoriteRecipes: State<List<Recipe>> = _favoriteRecipes
 
+    private val _isFollowing = mutableStateOf(false)
+    val isFollowing: State<Boolean> = _isFollowing
+
     fun fetchUserProfile(userId: String) {
         viewModelScope.launch {
-            profileService.fetchUserById(userId, onSuccess = {
-                _profileData.value = it
-                isLoading.value = false
-                fetchFavoriteRecipes(userId)
-            }, onFailure = {
-                errorMessage.value = it.localizedMessage
-                isLoading.value = false
-            })
+            isLoading.value = true
+            profileService.fetchUserById(userId,
+                onSuccess = { user ->
+                    _profileData.value = user
+                    isLoading.value = false
+                    fetchFavoriteRecipes(userId)
+                },
+                onFailure = { error ->
+                    errorMessage.value = "Failed to load profile: ${error.localizedMessage}"
+                    isLoading.value = false
+                }
+            )
         }
     }
 
@@ -45,6 +52,50 @@ class ProfileViewModel(
             },
             onFailure = { error -> errorMessage.value = error.localizedMessage },
         )
+    }
+
+    fun checkIfFollowing(targetUserId: String) {
+        viewModelScope.launch {
+            currentUser?.uid?.let { currentUserId ->
+                profileService.isFollowing(currentUserId, targetUserId) { result ->
+                    _isFollowing.value = result
+                }
+            }
+        }
+    }
+
+    fun toggleFollow(targetUserId: String) {
+        viewModelScope.launch {
+            currentUser?.uid?.let { currentUserId ->
+                if (_isFollowing.value) {
+                    profileService.unfollowUser(
+                        currentUserId,
+                        targetUserId,
+                        onSuccess = {
+                            _isFollowing.value = false
+                            _profileData.value = _profileData.value?.copy(
+                                followersCount = (_profileData.value?.followersCount ?: 0) - 1
+                            )
+                            successMessage.value = "Unfollowed successfully"
+                        },
+                        onFailure = { errorMessage.value = it.localizedMessage }
+                    )
+                } else {
+                    profileService.followUser(
+                        currentUserId,
+                        targetUserId,
+                        onSuccess = {
+                            _isFollowing.value = true
+                            _profileData.value = _profileData.value?.copy(
+                                followersCount = (_profileData.value?.followersCount ?: 0) + 1
+                            )
+                            successMessage.value = "Followed successfully"
+                        },
+                        onFailure = { errorMessage.value = it.localizedMessage }
+                    )
+                }
+            }
+        }
     }
 
     fun logout() {

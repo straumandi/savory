@@ -1,6 +1,8 @@
 package com.example.savory.screens.profileScreen
 
 import RecipeCard
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -69,6 +71,9 @@ fun ProfileScreen(
 
     LaunchedEffect(resolvedUserId) {
         profileViewModel.fetchUserProfile(resolvedUserId)
+        if (currentUser?.uid != resolvedUserId) {
+            profileViewModel.checkIfFollowing(resolvedUserId)
+        }
     }
 
     LaunchedEffect(successMessage) {
@@ -132,6 +137,9 @@ fun ProfileScreen(
                             },
                             showLogout = currentUser?.uid == resolvedUserId,
                             navController = navController,
+                            isCurrentUser = currentUser?.uid == resolvedUserId,
+                            isFollowing = profileViewModel.isFollowing.value,
+                            onFollowToggle = { profileViewModel.toggleFollow(resolvedUserId) }
                         )
 
                     }
@@ -150,8 +158,11 @@ fun ProfileScreen(
 fun ProfileContent(
     userProfile: UserProfile,
     onLogOut: () -> Unit = {},
-    showLogout: Boolean = true.not(),
+    showLogout: Boolean = false,
     navController: NavController,
+    isCurrentUser: Boolean,
+    isFollowing: Boolean,
+    onFollowToggle: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -167,18 +178,39 @@ fun ProfileContent(
             ProfilePicture(userProfile.profilePicture)
             Spacer(modifier = Modifier.size(16.dp))
             ProfileDetails(userProfile, navController)
+
+            if (!isCurrentUser) {
+                Spacer(modifier = Modifier.size(16.dp))
+
+                val buttonColor by animateColorAsState(
+                    targetValue = if (isFollowing)
+                        MaterialTheme.colorScheme.secondary
+                    else
+                        MaterialTheme.colorScheme.primary,
+                    animationSpec = tween(durationMillis = 300)
+                )
+
+                Button(
+                    onClick = onFollowToggle,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = buttonColor,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Text(text = if (isFollowing) "Unfollow" else "Follow")
+                }
+            }
         }
         if (showLogout) {
             Button(
-                onClick = {
-                    onLogOut()
-                },
+                onClick = onLogOut,
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
                 ),
             ) {
                 Text(text = stringResource(R.string.log_out))

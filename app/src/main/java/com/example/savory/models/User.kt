@@ -10,6 +10,8 @@ data class User(
     val bio: String? = null,
     val followersCount: Int = 0,
     val followingCount: Int = 0,
+    val followers: List<String> = emptyList(),
+    val following: List<String> = emptyList(),
     val createdAt: Date? = null,
     val updatedAt: Date? = null
 )

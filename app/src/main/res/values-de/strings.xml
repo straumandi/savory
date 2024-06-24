@@ -11,7 +11,7 @@
     <string name="login">Einloggen</string>
     <string name="not_registered_yet">Noch nicht registriert?</string>
     <string name="sign_up_here">Hier anmelden!</string>
-    <string name="already_registered_sign_in_here">Bereits registert? Hier einloggen!</string>
+    <string name="already_registered_sign_in_here">Bereits registriert? Hier einloggen!</string>
     <string name="hide_password">Passwort verstecken</string>
     <string name="show_password">Passwort zeigen</string>
     <string name="login_error">Login Fehler</string>
@@ -27,12 +27,12 @@
     <string name="forgot_password_click_here">Passwort vergessen? Tippe hier!</string>
     <string name="no_bio">Keine Bio</string>
     <string name="followers">Follower</string>
-    <string name="following">Folgend</string>
+    <string name="following">Gefolgt</string>
     <string name="profile">Profil</string>
     <string name="edit_profile">Profil bearbeiten</string>
     <string name="user_registered_successfully">Benutzer erfolgreich registriert</string>
     <string name="recipe_by">Rezept von %1$s</string>
-    <string name="contact">Kontaktt: %1$s</string>
+    <string name="contact">Kontakt: %1$s</string>
     <string name="ingredients">Zutaten</string>
     <string name="instructions">Anweisungen</string>
     <string name="no_favorites_yet">Du hast noch keine Lieblingsrezepte.</string>
@@ -43,7 +43,7 @@
     <string name="recipe_image">Rezeptbild</string>
     <string name="add_photo">Bild hinzufügen</string>
     <string name="remove">Entfernen</string>
-    <string name="no_recipes_yet">Du hast noch keine Rezepte erstellt</string>
+    <string name="no_recipes_yet">Du hast noch keine Rezepte erstellt.</string>
     <string name="back">Zurück</string>
     <string name="profile_picture">Profilbild</string>
     <string name="default_profile_picture">Standardprofilbild</string>

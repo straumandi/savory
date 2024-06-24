@@ -39,4 +39,10 @@
     <string name="your_recipes">Your Recipes</string>
     <string name="users_recipes">%1$s\'s Recipes</string>
     <string name="favorite_recipes">Favorite Recipes</string>
+    <string name="no_recipes_yet">You have no recipes yet.</string>
+    <string name="back">Back</string>
+    <string name="profile_picture">Profile Picture</string>
+    <string name="default_profile_picture">Default Profile Picture</string>
+    <string name="recipes">Recipes</string>
+    <string name="follow">Follow</string>
 </resources>

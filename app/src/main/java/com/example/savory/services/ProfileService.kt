@@ -5,6 +5,7 @@ import com.example.savory.models.Recipe
 import com.example.savory.models.User
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldPath
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.toObject
@@ -108,7 +109,60 @@ class ProfileService(
                     }
                     .addOnFailureListener { onFailure(it) }
             }
+    }
 
+    fun followUser(
+        currentUserId: String,
+        targetUserId: String,
+        onSuccess: () -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val batch = db.batch()
+        val currentUserRef = db.collection("users").document(currentUserId)
+        val targetUserRef = db.collection("users").document(targetUserId)
+
+        batch.update(currentUserRef, "following", FieldValue.arrayUnion(targetUserId))
+        batch.update(currentUserRef, "followingCount", FieldValue.increment(1))
+        batch.update(targetUserRef, "followers", FieldValue.arrayUnion(currentUserId))
+        batch.update(targetUserRef, "followersCount", FieldValue.increment(1))
+
+        batch.commit()
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { onFailure(it) }
+    }
+
+    fun unfollowUser(
+        currentUserId: String,
+        targetUserId: String,
+        onSuccess: () -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val batch = db.batch()
+        val currentUserRef = db.collection("users").document(currentUserId)
+        val targetUserRef = db.collection("users").document(targetUserId)
+
+        batch.update(currentUserRef, "following", FieldValue.arrayRemove(targetUserId))
+        batch.update(currentUserRef, "followingCount", FieldValue.increment(-1))
+        batch.update(targetUserRef, "followers", FieldValue.arrayRemove(currentUserId))
+        batch.update(targetUserRef, "followersCount", FieldValue.increment(-1))
+
+        batch.commit()
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { onFailure(it) }
+    }
+
+    fun isFollowing(
+        currentUserId: String,
+        targetUserId: String,
+        onResult: (Boolean) -> Unit
+    ) {
+        db.collection("users").document(currentUserId)
+            .get()
+            .addOnSuccessListener { document ->
+                val user = document.toObject<User>()
+                onResult(user?.following?.contains(targetUserId) == true)
+            }
+            .addOnFailureListener { onResult(false) }
     }
 
     fun fetchOwnRecipes(

@@ -1,8 +1,8 @@
 package com.example.savory.screens.profileScreen
 
-import RecipeCard
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,11 +14,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -41,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImagePainter
@@ -104,36 +109,67 @@ fun ProfileScreen(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 userProfileState?.let { userProfile ->
-                    Column {
-                        if (favoriteRecipes.isNotEmpty()) {
-                            // Display favorite recipes
-                            FavoriteRecipesSection(
-                                favoriteRecipes = favoriteRecipes,
-                                onRecipeClick = { recipeId ->
-                                    navController.navigate(Screens.RecipeDetail.createRoute(recipeId))
-                                },
-                                onFavoriteToggle = {},
-                                isCurrentUser = currentUser?.uid == resolvedUserId,
-                            )
-                        } else {
-                            Text(
-                                text = "You have no favorite recipes yet.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(16.dp)
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Top
+                    ) {
+                        item {
+                            ProfilePicture(userProfile.profilePicture)
+                            Spacer(modifier = Modifier.size(16.dp))
+                            ProfileDetails(
+                                userProfile,
+                                navController,
+                                currentUser?.uid == resolvedUserId
                             )
                         }
-                        ProfileContent(
-                            userProfile,
-                            onLogOut = {
-                                profileViewModel.logout()
-                                navController.navigate(Screens.Login.route) {
-                                    popUpTo(0) { inclusive = true }
+                        if (favoriteRecipes.isNotEmpty()) {
+                            item {
+                                FavoriteRecipesSection(
+                                    favoriteRecipes = favoriteRecipes,
+                                    onRecipeClick = { recipeId ->
+                                        navController.navigate(
+                                            Screens.RecipeDetail.createRoute(
+                                                recipeId
+                                            )
+                                        )
+                                    },
+                                    onFavoriteToggle = {},
+                                    isCurrentUser = currentUser?.uid == resolvedUserId,
+                                )
+                            }
+                        } else {
+                            item {
+                                Text(
+                                    text = "You have no favorite recipes yet.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        }
+                        if (currentUser?.uid == resolvedUserId) {
+                            item {
+                                Button(
+                                    onClick = {
+                                        profileViewModel.logout()
+                                        navController.navigate(Screens.Login.route) {
+                                            popUpTo(0) { inclusive = true }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = Color.White,
+                                    ),
+                                ) {
+                                    Text(text = stringResource(R.string.log_out))
                                 }
-                            },
-                            showLogout = currentUser?.uid == resolvedUserId,
-                            navController = navController,
-                        )
-
+                            }
+                        }
                     }
                 } ?: run {
                     Text(
@@ -141,47 +177,6 @@ fun ProfileScreen(
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun ProfileContent(
-    userProfile: UserProfile,
-    onLogOut: () -> Unit = {},
-    showLogout: Boolean = true.not(),
-    navController: NavController,
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top
-        ) {
-            ProfilePicture(userProfile.profilePicture)
-            Spacer(modifier = Modifier.size(16.dp))
-            ProfileDetails(userProfile, navController)
-        }
-        if (showLogout) {
-            Button(
-                onClick = {
-                    onLogOut()
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = Color.White,
-                ),
-            ) {
-                Text(text = stringResource(R.string.log_out))
             }
         }
     }
@@ -214,7 +209,7 @@ fun ProfilePicture(profilePicture: String?) {
 }
 
 @Composable
-fun ProfileDetails(userProfile: UserProfile, navController: NavController) {
+fun ProfileDetails(userProfile: UserProfile, navController: NavController, isCurrentUser: Boolean) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -231,13 +226,15 @@ fun ProfileDetails(userProfile: UserProfile, navController: NavController) {
         ) {
             ProfileText(label = "Followers", value = userProfile.followersCount.toString())
             ProfileText(label = "Following", value = userProfile.followingCount.toString())
-            IconButton(onClick = {
-                navController.navigate(Screens.ProfileEdit.route)
-            }) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = "Edit Profile",
-                )
+            if (isCurrentUser) {
+                IconButton(onClick = {
+                    navController.navigate(Screens.ProfileEdit.route)
+                }) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit Profile",
+                    )
+                }
             }
         }
         Spacer(modifier = Modifier.size(16.dp))
@@ -295,7 +292,7 @@ fun FavoriteRecipesSection(
                 key = { index -> favoriteRecipes[index].recipeId!! },
                 itemContent = { index ->
                     val recipe = favoriteRecipes[index]
-                    RecipeCard(
+                    CompactRecipeCard(
                         recipe = recipe,
                         onFavoriteToggle = { onFavoriteToggle(recipe) },
                         onClick = { recipe.recipeId?.let { onRecipeClick(it) } },
@@ -303,6 +300,67 @@ fun FavoriteRecipesSection(
                     )
                 }
             )
+        }
+    }
+}
+
+@Composable
+fun CompactRecipeCard(
+    recipe: Recipe,
+    onFavoriteToggle: () -> Unit,
+    onClick: () -> Unit,
+    isCurrentUser: Boolean
+) {
+    Column(
+        modifier = Modifier
+            .width(150.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onClick)
+            .padding(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .height(100.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.Gray.copy(alpha = 0.2f)),
+            contentAlignment = Alignment.Center
+        ) {
+            val painter = rememberAsyncImagePainter(recipe.imageUrl)
+            Image(
+                painter = painter,
+                contentDescription = recipe.title,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = recipe.title,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
+
+        if (isCurrentUser) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(onClick = onFavoriteToggle) {
+                    Icon(
+                        imageVector = if (recipe.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        contentDescription = "Favorite",
+                        tint = if (recipe.isFavorite) Color.Red else Color.Gray
+                    )
+                }
+                Text(
+                    text = "${recipe.favoritesCount}",
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
+                )
+            }
         }
     }
 }

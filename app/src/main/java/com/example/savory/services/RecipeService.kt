@@ -46,10 +46,14 @@ class RecipeService(
                             val favoriteRecipeIds =
                                 favoritesSnapshot.documents.map { it.id }.toSet()
                             val recipes = snapshot?.documents?.mapNotNull { document ->
-                                document.toObject(Recipe::class.java)?.copy(
-                                    recipeId = document.id,
-                                    isFavorite = favoriteRecipeIds.contains(document.id)
-                                )
+                                try {
+                                    document.toObject(Recipe::class.java)?.copy(
+                                        recipeId = document.id,
+                                        isFavorite = favoriteRecipeIds.contains(document.id)
+                                    )
+                                } catch (e: Exception) {
+                                    null
+                                }
                             } ?: emptyList()
                             onSuccess(recipes)
                         }

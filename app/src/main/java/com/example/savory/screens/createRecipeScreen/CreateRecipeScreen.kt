@@ -1,13 +1,14 @@
 package com.example.savory.screens.createRecipeScreen
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,16 +57,18 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.savory.R
 import com.example.savory.models.Recipe
 import com.example.savory.ui.theme.Primary
 import org.koin.androidx.compose.getViewModel
+import java.io.File
 
 @Composable
 fun CreateRecipeScreen(
@@ -88,14 +91,51 @@ fun CreateRecipeScreen(
 
     val isLoading by createRecipeViewModel.isLoading.collectAsState()
 
+    var tempImageUri by remember { mutableStateOf<Uri?>(null) }
+
     val pickImageLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
         createRecipeViewModel.updateImageUri(uri)
     }
 
-    val keyboardController = LocalSoftwareKeyboardController.current
+    val takePictureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            tempImageUri?.let { uri ->
+                createRecipeViewModel.updateImageUri(uri)
+            }
+        }
+    }
+
+    val requestPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            tempImageUri?.let { uri ->
+                takePictureLauncher.launch(uri)
+            }
+        } else {
+            Toast.makeText(
+                context,
+                "Camera permission is needed to take a photo",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     val focusManager = LocalFocusManager.current
+
+    fun getTemporaryFileUri(context: Context): Uri {
+        val tempFile = File.createTempFile("temp_image", ".jpg", context.cacheDir).apply {
+            createNewFile()
+            deleteOnExit()
+        }
+        return FileProvider.getUriForFile(context, "${context.packageName}.provider", tempFile)
+    }
+
+    tempImageUri = remember { getTemporaryFileUri(context) }
 
     if (isLoading) {
         Column(
@@ -124,9 +164,23 @@ fun CreateRecipeScreen(
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
-            ImagePicker(imageUri = imageUriState.value,
-                onImagePicked = { pickImageLauncher.launch("image/*") })
-
+            ImagePicker(
+                imageUri = imageUriState.value,
+                onImagePicked = { pickImageLauncher.launch("image/*") },
+                onCameraCapture = {
+                    val permissionCheckResult = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CAMERA
+                    )
+                    if (permissionCheckResult == PackageManager.PERMISSION_GRANTED) {
+                        tempImageUri?.let { uri ->
+                            takePictureLauncher.launch(uri)
+                        }
+                    } else {
+                        requestPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
+                }
+            )
             Spacer(modifier = Modifier.height(16.dp))
 
             SectionHeader("Basic Information")
@@ -241,29 +295,45 @@ fun SectionHeader(title: String) {
 }
 
 @Composable
-fun ImagePicker(imageUri: Uri?, onImagePicked: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(150.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onImagePicked)
-    ) {
-        if (imageUri != null) {
-            AsyncImage(
-                model = imageUri,
-                contentDescription = stringResource(R.string.recipe_image),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            Icon(
-                imageVector = Icons.Default.AddAPhoto,
-                contentDescription = stringResource(R.string.add_photo),
-                modifier = Modifier
-                    .size(50.dp)
-                    .align(Alignment.Center)
-            )
+fun ImagePicker(
+    imageUri: Uri?,
+    onImagePicked: () -> Unit,
+    onCameraCapture: () -> Unit
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .size(150.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface)
+        ) {
+            if (imageUri != null) {
+                AsyncImage(
+                    model = imageUri,
+                    contentDescription = stringResource(R.string.recipe_image),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.AddAPhoto,
+                    contentDescription = stringResource(R.string.add_photo),
+                    modifier = Modifier
+                        .size(50.dp)
+                        .align(Alignment.Center)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(onClick = onImagePicked) {
+                Text("Gallery")
+            }
+            Button(onClick = onCameraCapture) {
+                Text("Camera")
+            }
         }
     }
 }

@@ -113,7 +113,7 @@ class RecipeService(
                 val categories = snapshot?.documents?.mapNotNull { document ->
                     document.getString("category")
                 } ?: emptyList()
-                onSuccess(categories)
+                onSuccess(categories.distinct())
             }
     }
 

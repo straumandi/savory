@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,8 +52,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -90,6 +94,9 @@ fun CreateRecipeScreen(
         createRecipeViewModel.updateImageUri(uri)
     }
 
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
     if (isLoading) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -103,7 +110,12 @@ fun CreateRecipeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(16.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = {
+                        focusManager.clearFocus()
+                    })
+                },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -284,7 +296,8 @@ fun CategoryDropdown(
     var textFieldValue by remember { mutableStateOf(selectedCategory) }
 
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
-        OutlinedTextField(value = textFieldValue,
+        OutlinedTextField(
+            value = textFieldValue,
             onValueChange = {
                 textFieldValue = it
                 onCategorySelected(it)
@@ -393,7 +406,7 @@ fun createRecipe(
         category = category,
         prepTime = prepTime.toIntOrNull() ?: 0,
         cookTime = cookTime.toIntOrNull() ?: 0,
-        servings = servings.toIntOrNull() ?: 0,
+        servings = servings,
         ingredients = ingredients,
         instructions = instructions,
         tags = tags.split(",").map { it.trim() })

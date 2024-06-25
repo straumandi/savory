@@ -28,17 +28,19 @@ class ProfileService(
         onSuccess: (User) -> Unit,
         onFailure: (Exception) -> Unit
     ) {
-        db.collection("users").document(userId).get()
-            .addOnSuccessListener { document ->
-                if (document.exists()) {
-                    val user = document.toObject(User::class.java)
-                    user?.let { onSuccess(it) }
+        db.collection("users").document(userId)
+            .addSnapshotListener { snapshot, exception ->
+                if (exception != null) {
+                    onFailure(exception)
+                    return@addSnapshotListener
+                }
+
+                val user = snapshot?.toObject(User::class.java)
+                if (user != null) {
+                    onSuccess(user)
                 } else {
                     onFailure(Exception("User not found"))
                 }
-            }
-            .addOnFailureListener { exception ->
-                onFailure(exception)
             }
     }
 

@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -91,7 +92,11 @@ fun BottomNavigationBar(navBarViewModel: NavBarViewModel = getViewModel()) {
         bottomBar = {
             if (authService.isLoggedIn.value && splashLoaded.value && isNavBarVisible)
                 NavigationBar {
-                    BottomNavigationItem().bottomNavigationItems()
+                    BottomNavigationItem(
+                        homeText = stringResource(R.string.home),
+                        createText = stringResource(R.string.create),
+                        profileText = stringResource(R.string.profile)
+                    ).bottomNavigationItems()
                         .forEachIndexed { index, navigationItem ->
                             NavigationBarItem(
                                 selected = index == selectedItemIndex,

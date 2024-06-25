@@ -14,10 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.savory.R
 import com.example.savory.models.Recipe
 
 @Composable
@@ -26,7 +24,8 @@ fun RecipesSection(
     recipes: List<Recipe>,
     onRecipeClick: (String) -> Unit,
     onFavoriteToggle: ((Recipe) -> Unit)?,
-    isCurrentUser: Boolean
+    isCurrentUser: Boolean,
+    noRecipesText: String,
 ) {
     Column {
         Text(
@@ -52,7 +51,7 @@ fun RecipesSection(
             }
         } else {
             Text(
-                text = stringResource(R.string.no_recipes_yet),
+                text = noRecipesText,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
             )

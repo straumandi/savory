@@ -179,7 +179,7 @@ fun CreateRecipeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "Create Recipe",
+                text = stringResource(id = R.string.create_recipe),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(bottom = 16.dp)
             )

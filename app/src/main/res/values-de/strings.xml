@@ -10,7 +10,7 @@
     <string name="register">Registrieren</string>
     <string name="login">Einloggen</string>
     <string name="not_registered_yet">Noch nicht registriert?</string>
-    <string name="sign_up_here">Hier anmelden!</string>
+    <string name="sign_up_here">Hier registrieren!</string>
     <string name="already_registered_sign_in_here">Bereits registriert? Hier einloggen!</string>
     <string name="hide_password">Passwort verstecken</string>
     <string name="show_password">Passwort zeigen</string>
@@ -73,7 +73,10 @@
     <string name="min">%1$s min</string>
     <string name="prep">Vorbereitung</string>
     <string name="cook">Kochen</string>
-    <string name="total">Toal</string>
+    <string name="total">Total</string>
     <string name="created">Erstellt %1$s</string>
     <string name="last_updated">Letztes Update: %1$s</string>
+    <string name="add">%1$s hinzufügen</string>
+    <string name="home">Home</string>
+    <string name="create">Erstellen</string>
 </resources>

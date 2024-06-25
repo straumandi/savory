@@ -20,26 +20,29 @@ data class BottomNavigationItem(
     val unselectedIcon: ImageVector = Icons.Outlined.Home,
     val route: String = "",
     val hasNews: Boolean = false,
-    val badgeCount: Int? = null
+    val badgeCount: Int? = null,
+    val homeText: String = "",
+    val createText: String = "",
+    val profileText: String = "",
 ) {
     fun bottomNavigationItems(): List<BottomNavigationItem> {
         return listOf(
             BottomNavigationItem(
-                title = "Home",
+                title = homeText,
                 selectedIcon = Icons.Filled.Home,
                 unselectedIcon = Icons.Outlined.Home,
                 route = Screens.Home.route,
                 hasNews = false,
             ),
             BottomNavigationItem(
-                title = "Create",
+                title = createText,
                 selectedIcon = Icons.Filled.AddCircle,
                 unselectedIcon = Icons.Outlined.AddCircle,
                 route = Screens.Create.route,
                 hasNews = false
             ),
             BottomNavigationItem(
-                title = "Profile",
+                title = profileText,
                 selectedIcon = Icons.Filled.AccountCircle,
                 unselectedIcon = Icons.Outlined.AccountCircle,
                 route = Screens.Profile.route,

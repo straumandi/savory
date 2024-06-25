@@ -76,4 +76,7 @@
     <string name="total">Total</string>
     <string name="created">Created: %1$s</string>
     <string name="last_updated">Last updated: %1$s</string>
+    <string name="add">Add %1$s</string>
+    <string name="home">Home</string>
+    <string name="create">Create</string>
 </resources>

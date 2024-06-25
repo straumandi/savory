@@ -167,7 +167,8 @@ fun ProfileContent(
                             favoriteRecipes,
                             onRecipeClick,
                             onFavoriteToggle = {},
-                            isCurrentUser
+                            isCurrentUser,
+                            stringResource(R.string.no_favorites_yet),
                         )
                     }
                     item { Spacer(modifier = Modifier.height(24.dp)) }
@@ -179,6 +180,7 @@ fun ProfileContent(
                             onRecipeClick = onRecipeClick,
                             onFavoriteToggle = null,
                             isCurrentUser = isCurrentUser,
+                            stringResource(R.string.no_recipes_yet),
                         )
                     }
                     if (isCurrentUser) {

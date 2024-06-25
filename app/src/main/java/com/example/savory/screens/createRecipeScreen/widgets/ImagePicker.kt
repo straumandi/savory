@@ -7,6 +7,7 @@ package com.example.savory.screens.createRecipeScreen.widgets
 
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,9 @@ fun ImagePicker(
                 .size(150.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surface)
+                .clickable {
+                    onCameraCapture()
+                }
         ) {
             if (imageUri != null) {
                 AsyncImage(
@@ -68,9 +72,6 @@ fun ImagePicker(
         ) {
             Button(onClick = onImagePicked) {
                 Text(stringResource(R.string.gallery))
-            }
-            Button(onClick = onCameraCapture) {
-                Text(stringResource(R.string.camera))
             }
         }
     }

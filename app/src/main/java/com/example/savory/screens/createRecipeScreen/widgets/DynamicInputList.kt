@@ -76,11 +76,11 @@ fun DynamicInputList(
         ) {
             Icon(
                 Icons.Default.Add,
-                contentDescription = "Add $label",
+                contentDescription = stringResource(R.string.add, label),
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Add $label")
+            Text(stringResource(R.string.add, label))
         }
     }
 }

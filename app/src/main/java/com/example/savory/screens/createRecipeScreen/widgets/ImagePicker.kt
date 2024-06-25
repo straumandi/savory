@@ -67,10 +67,10 @@ fun ImagePicker(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(onClick = onImagePicked) {
-                Text("Gallery")
+                Text(stringResource(R.string.gallery))
             }
             Button(onClick = onCameraCapture) {
-                Text("Camera")
+                Text(stringResource(R.string.camera))
             }
         }
     }

@@ -41,11 +41,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.navigation.NavController
+import com.example.savory.R
 import com.example.savory.models.Recipe
 import com.example.savory.screens.createRecipeScreen.widgets.CategoryDropdown
 import com.example.savory.screens.createRecipeScreen.widgets.DynamicInputList
@@ -103,7 +105,7 @@ fun CreateRecipeScreen(
         } else {
             Toast.makeText(
                 context,
-                "Camera permission is needed to take a photo",
+                context.getString(R.string.camera_permission_is_needed_to_take_a_photo),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -201,31 +203,45 @@ fun CreateRecipeScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            SectionHeader("Basic Information")
-            RecipeTextField(value = title, onValueChange = { title = it }, label = "Title")
+            SectionHeader(stringResource(R.string.basic_information))
             RecipeTextField(
-                value = description, onValueChange = { description = it }, label = "Description"
+                value = title,
+                onValueChange = { title = it },
+                label = stringResource(R.string.title)
+            )
+            RecipeTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = stringResource(R.string.description)
             )
             CategoryDropdown(categories = categories,
                 selectedCategory = category,
                 onCategorySelected = { category = it })
 
             Spacer(modifier = Modifier.height(16.dp))
-            SectionHeader("Ingredients")
+            SectionHeader(stringResource(id = R.string.ingredients))
             DynamicInputList(
-                items = ingredients, onItemsChanged = { ingredients = it }, label = "Ingredient"
+                items = ingredients,
+                onItemsChanged = { ingredients = it },
+                label = stringResource(R.string.ingredient)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
-            SectionHeader("Instructions")
+            SectionHeader(stringResource(id = R.string.instructions))
             DynamicInputList(
-                items = instructions, onItemsChanged = { instructions = it }, label = "Instruction"
+                items = instructions,
+                onItemsChanged = { instructions = it },
+                label = stringResource(
+                    R.string.instruction
+                )
             )
 
             Spacer(modifier = Modifier.height(16.dp))
-            SectionHeader("Additional Details")
+            SectionHeader(stringResource(R.string.additional_details))
             RecipeTextField(
-                value = tags, onValueChange = { tags = it }, label = "Tags (comma separated)"
+                value = tags,
+                onValueChange = { tags = it },
+                label = stringResource(R.string.tags_comma_separated)
             )
 
             Row(
@@ -234,7 +250,7 @@ fun CreateRecipeScreen(
                 RecipeTextField(
                     value = prepTime,
                     onValueChange = { prepTime = it },
-                    label = "Prep Time (min)",
+                    label = stringResource(R.string.prep_time_min),
                     modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
@@ -242,7 +258,7 @@ fun CreateRecipeScreen(
                 RecipeTextField(
                     value = cookTime,
                     onValueChange = { cookTime = it },
-                    label = "Cook Time (min)",
+                    label = stringResource(R.string.cook_time_min),
                     modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
@@ -251,7 +267,7 @@ fun CreateRecipeScreen(
             RecipeTextField(
                 value = servings,
                 onValueChange = { servings = it },
-                label = "Servings",
+                label = stringResource(R.string.servings),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
 
@@ -263,14 +279,18 @@ fun CreateRecipeScreen(
                     ) {
                         createRecipe()
                     } else {
-                        Toast.makeText(context, "Please fill in all fields.", Toast.LENGTH_SHORT)
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.please_fill_in_all_fields),
+                            Toast.LENGTH_SHORT
+                        )
                             .show()
                     }
                 }, modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
             ) {
-                Text("Create Recipe")
+                Text(stringResource(R.string.create_recipe))
             }
         }
     }

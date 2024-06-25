@@ -1,5 +1,5 @@
 // Recipe.kt
-// This file contains the dynamic input list composable which is used
+// This file contains the dynamic input list composable which is used in the RecipeCreationScreen
 // to add ingredients to a recipe in the CreateRecipeScreen.
 // Last change: 25.06.2024
 // Authors: Andreas Armanious, Benedikt Schmatz

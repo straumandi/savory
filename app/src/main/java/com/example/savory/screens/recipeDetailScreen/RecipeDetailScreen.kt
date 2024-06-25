@@ -5,7 +5,6 @@
 
 package com.example.savory.screens.recipeDetailScreen
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,7 +87,7 @@ fun RecipeDetailScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = recipe?.title ?: "Loading...",
+                        text = recipe?.title ?: stringResource(R.string.loading),
                         color = Color.White,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
@@ -148,10 +147,9 @@ fun RecipeDetailScreen(
                                         viewModel.toggleFavorite(recipe!!)
                                     }
                                 ) {
-                                    Log.d("RecipeDetailScreen", "recipe: ${recipe!!}")
                                     Icon(
                                         imageVector = if (recipe!!.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                                        contentDescription = "Favorite",
+                                        contentDescription = stringResource(id = R.string.favorite),
                                         tint = if (recipe!!.isFavorite) Color.Red else Color.Gray
                                     )
                                 }
@@ -169,7 +167,7 @@ fun RecipeDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "By ${author?.username ?: "Unknown"}",
+                                text = "By ${author?.username ?: stringResource(R.string.unknown)}",
                                 fontSize = 16.sp,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.clickable {
@@ -200,23 +198,26 @@ fun RecipeDetailScreen(
                         ) {
                             RecipeInfoItem(
                                 icon = Icons.Default.Schedule,
-                                label = "Prep",
-                                value = "${recipe!!.prepTime} min"
+                                label = stringResource(R.string.prep),
+                                value = stringResource(R.string.min, recipe!!.prepTime)
                             )
                             RecipeInfoItem(
                                 icon = Icons.Default.Schedule,
-                                label = "Cook",
-                                value = "${recipe!!.cookTime} min"
+                                label = stringResource(R.string.cook),
+                                value = stringResource(R.string.min, recipe!!.cookTime)
                             )
                             RecipeInfoItem(
                                 icon = Icons.Default.Schedule,
-                                label = "Total",
-                                value = "${recipe!!.prepTime + recipe!!.cookTime} min"
+                                label = stringResource(R.string.total),
+                                value = stringResource(
+                                    R.string.min,
+                                    recipe!!.prepTime + recipe!!.cookTime
+                                )
                             )
                             RecipeInfoItem(
                                 icon = Icons.Default.LocalDining,
-                                label = "Servings",
-                                value = "${recipe!!.servings}"
+                                label = stringResource(R.string.servings),
+                                value = recipe!!.servings
                             )
                         }
 
@@ -282,12 +283,18 @@ fun RecipeDetailScreen(
 
                         // Additional Date Info
                         Text(
-                            text = "Created: ${formatTimestamp(recipe!!.createdAt.toDate())}",
+                            text = stringResource(
+                                R.string.created,
+                                formatTimestamp(recipe!!.createdAt.toDate())
+                            ),
                             fontSize = 14.sp,
                             color = Color.Gray
                         )
                         Text(
-                            text = "Last updated: ${formatTimestamp(recipe!!.updatedAt.toDate())}",
+                            text = stringResource(
+                                R.string.last_updated,
+                                formatTimestamp(recipe!!.updatedAt.toDate())
+                            ),
                             fontSize = 14.sp,
                             color = Color.Gray
                         )

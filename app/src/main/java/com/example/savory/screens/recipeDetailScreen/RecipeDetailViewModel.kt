@@ -5,7 +5,6 @@
 
 package com.example.savory.screens.recipeDetailScreen
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -38,7 +37,6 @@ class RecipeDetailViewModel(
         viewModelScope.launch {
             recipeService.getRecipeById(recipeId,
                 { fetchedRecipe ->
-                    Log.d("RecipeDetailViewModel", "Fetched recipe: $fetchedRecipe")
                     _recipe.value = fetchedRecipe
                     fetchedRecipe?.authorId?.let { authorId ->
                         loadAuthor(authorId)

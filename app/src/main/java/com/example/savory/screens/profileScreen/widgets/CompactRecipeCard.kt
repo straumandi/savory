@@ -33,9 +33,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
+import com.example.savory.R
 import com.example.savory.models.Recipe
 
 @Composable
@@ -94,7 +96,7 @@ fun CompactRecipeCard(
                     IconButton(onClick = onFavoriteToggle) {
                         Icon(
                             imageVector = if (recipe.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = "Favorite",
+                            contentDescription = stringResource(id = R.string.favorite),
                             tint = if (recipe.isFavorite) Color.Red else Color.Gray
                         )
                     }

@@ -1,3 +1,8 @@
+// ProfileEditScreen.kt
+// This file contains the implementation of the ProfileEditScreen composable.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.profileEditScreen
 
 import android.net.Uri

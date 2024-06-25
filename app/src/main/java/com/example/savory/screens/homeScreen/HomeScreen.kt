@@ -1,3 +1,10 @@
+// HomeScreen.kt
+// This file contains the composable function code for the HomeScreen, which is the main screen of the app.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.homeScreen
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.savory.R
 import com.example.savory.Screens
+import com.example.savory.screens.homeScreen.widgets.RecipeCard
 import org.koin.androidx.compose.getViewModel
 
 @OptIn(ExperimentalFoundationApi::class)

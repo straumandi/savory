@@ -1,9 +1,14 @@
+// AppModule.kt
+// This file contains all the modules for the app incl. Singletons, ViewModels, etc.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.modules
 
-import RecipeViewModel
 import com.example.savory.NavBarViewModel
 import com.example.savory.screens.createRecipeScreen.CreateRecipeViewModel
 import com.example.savory.screens.forgotPasswordScreen.ForgotPasswordViewModel
+import com.example.savory.screens.homeScreen.RecipeViewModel
 import com.example.savory.screens.loginScreen.LoginViewModel
 import com.example.savory.screens.profileEditScreen.ProfileEditViewModel
 import com.example.savory.screens.profileScreen.ProfileViewModel

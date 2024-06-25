@@ -1,3 +1,10 @@
+// Recipe.kt
+// This file contains the RecipeTextField widget used in the CreateRecipeScreen.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.createRecipeScreen.widgets
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions

@@ -1,3 +1,8 @@
+// CreateRecipeViewModel.kt
+// This file contains the implementation of the CreateRecipeViewModel class which serves data for the CreateRecipeScreen.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.createRecipeScreen
 
 import android.net.Uri

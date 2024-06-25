@@ -5,7 +5,6 @@
 
 package com.example.savory
 
-import HomeScreen
 import SplashScreen
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,6 +31,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.savory.screens.createRecipeScreen.CreateRecipeScreen
 import com.example.savory.screens.forgotPasswordScreen.ForgotPasswordScreen
+import com.example.savory.screens.homeScreen.HomeScreen
 import com.example.savory.screens.loginScreen.LoginScreen
 import com.example.savory.screens.profileEditScreen.ProfileEditScreen
 import com.example.savory.screens.profileScreen.ProfileScreen

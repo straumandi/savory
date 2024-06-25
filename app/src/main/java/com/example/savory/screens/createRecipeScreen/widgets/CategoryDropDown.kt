@@ -1,3 +1,10 @@
+// CategoryDropDown.kt
+// This file contains the Category dropdown composable which is used in the CreateRecipeScreen.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.createRecipeScreen.widgets
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api

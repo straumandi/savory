@@ -1,3 +1,10 @@
+// Recipe.kt
+// This file contains the ImagePicker composable function.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.createRecipeScreen.widgets
+
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

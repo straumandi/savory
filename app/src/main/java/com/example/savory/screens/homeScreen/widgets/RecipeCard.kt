@@ -1,3 +1,10 @@
+// RecipeCard.kt
+// This file contains the RecipeCard composable function.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.homeScreen.widgets
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

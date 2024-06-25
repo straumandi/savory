@@ -1,3 +1,11 @@
+// Recipe.kt
+// This file contains the dynamic input list composable which is used
+// to add ingredients to a recipe in the CreateRecipeScreen.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.createRecipeScreen.widgets
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

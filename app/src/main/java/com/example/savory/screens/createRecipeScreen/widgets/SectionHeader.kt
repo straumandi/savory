@@ -1,3 +1,8 @@
+// Recipe.kt
+// This file contains the SectionHeader used in the CreateRecipeScreen.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding

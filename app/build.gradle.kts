@@ -78,6 +78,7 @@ dependencies {
     implementation("com.google.accompanist:accompanist-pager-indicators:0.20.2")
     implementation("com.google.accompanist:accompanist-flowlayout:0.26.2-beta")
     implementation(libs.androidx.compose.material)
+    implementation(libs.play.services.cast.framework)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

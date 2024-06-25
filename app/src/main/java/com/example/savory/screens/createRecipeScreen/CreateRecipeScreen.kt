@@ -1,9 +1,10 @@
+// CreateRecipeScreen.kt
+// This file contains the main UI for the Create Recipe screen.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.createRecipeScreen
 
-import CategoryDropdown
-import DynamicInputList
-import ImagePicker
-import RecipeTextField
 import SectionHeader
 import android.Manifest
 import android.content.Context
@@ -46,6 +47,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import com.example.savory.models.Recipe
+import com.example.savory.screens.createRecipeScreen.widgets.CategoryDropdown
+import com.example.savory.screens.createRecipeScreen.widgets.DynamicInputList
+import com.example.savory.screens.createRecipeScreen.widgets.ImagePicker
+import com.example.savory.screens.createRecipeScreen.widgets.RecipeTextField
 import org.koin.androidx.compose.getViewModel
 import java.io.File
 

@@ -1,6 +1,10 @@
+// RecipeDetailViewModel.kt
+// This file contains the RecipeDetailViewModel class that is used to handle the business logic of the recipe detail screen.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.recipeDetailScreen
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -33,7 +37,6 @@ class RecipeDetailViewModel(
         viewModelScope.launch {
             recipeService.getRecipeById(recipeId,
                 { fetchedRecipe ->
-                    Log.d("RecipeDetailViewModel", "Fetched recipe: $fetchedRecipe")
                     _recipe.value = fetchedRecipe
                     fetchedRecipe?.authorId?.let { authorId ->
                         loadAuthor(authorId)

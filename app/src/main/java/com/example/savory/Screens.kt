@@ -1,10 +1,10 @@
+// Screens.kt
+// This file contains the sealed class Screens that represents the different screens in the app.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory
 
-/*
- * A sealed class is a special type of class in Kotlin
- * that is used to represent a restricted hierarchy of classes,
- * where each subclass is known and predefined.
- */
 sealed class Screens(val route: String) {
     object Home : Screens("home_route")
     object Profile : Screens("profile_route?userId={userId}") {

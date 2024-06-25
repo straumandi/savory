@@ -1,3 +1,11 @@
+// RecipeViewModel.kt
+// This file contains the ViewModel class for the HomeScreen.
+// It is used to manage the state of the screen and communicate with the RecipeService.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
+package com.example.savory.screens.homeScreen
+
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

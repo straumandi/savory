@@ -1,3 +1,8 @@
+// BottomNavigationItem.kt
+// This file contains the BottomNavigationItem data class that represents the items in the bottom navigation bar.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory
 
 import androidx.compose.material.icons.Icons
@@ -9,11 +14,6 @@ import androidx.compose.material.icons.outlined.AddCircle
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/*
- * A data class is a special type of class
- * that is primarily used to hold data,
- * representing simple, immutable data structures.
- */
 data class BottomNavigationItem(
     val title: String = "",
     val selectedIcon: ImageVector = Icons.Filled.Home,

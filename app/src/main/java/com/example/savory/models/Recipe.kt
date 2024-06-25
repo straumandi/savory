@@ -1,3 +1,8 @@
+// Recipe.kt
+// This file contains the model for recipes.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.models
 
 import com.google.firebase.Timestamp

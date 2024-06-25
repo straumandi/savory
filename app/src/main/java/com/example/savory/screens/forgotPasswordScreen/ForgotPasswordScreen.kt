@@ -1,3 +1,8 @@
+// ForgotPasswordScreen.kt
+// This file contains the ForgotPasswordScreen composable function.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.forgotPasswordScreen
 
 import androidx.compose.foundation.layout.Arrangement

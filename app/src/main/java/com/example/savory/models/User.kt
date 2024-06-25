@@ -1,3 +1,8 @@
+// User.kt
+// This file contains the model for Users.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.models
 
 import java.util.Date

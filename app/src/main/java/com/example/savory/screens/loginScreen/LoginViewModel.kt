@@ -1,4 +1,9 @@
-// AuthViewModel.kt
+// LoginViewModel.kt
+// This file contains the ViewModel class for the LoginScreen.
+// It is used to handle the login process and update the UI.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.loginScreen
 
 import androidx.compose.runtime.getValue

@@ -1,13 +1,15 @@
+// BottomNavigationBar.kt
+// This file contains the BottomNavigationBar composable that is used to display the bottom navigation bar in the app. It also contains the logic for navigating between screens.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory
 
-import HomeScreen
-import NavBarViewModel
 import SplashScreen
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -29,6 +31,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.savory.screens.createRecipeScreen.CreateRecipeScreen
 import com.example.savory.screens.forgotPasswordScreen.ForgotPasswordScreen
+import com.example.savory.screens.homeScreen.HomeScreen
 import com.example.savory.screens.loginScreen.LoginScreen
 import com.example.savory.screens.profileEditScreen.ProfileEditScreen
 import com.example.savory.screens.profileScreen.ProfileScreen
@@ -38,7 +41,6 @@ import com.example.savory.services.AuthService
 import org.koin.androidx.compose.get
 import org.koin.androidx.compose.getViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomNavigationBar(navBarViewModel: NavBarViewModel = getViewModel()) {
     var selectedItemIndex by rememberSaveable { mutableStateOf(0) }

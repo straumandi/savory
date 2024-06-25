@@ -1,3 +1,8 @@
+// ProfileEditViewModel.kt
+// This file contains the ViewModel class for the ProfileEditScreen.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.profileEditScreen
 
 import android.net.Uri

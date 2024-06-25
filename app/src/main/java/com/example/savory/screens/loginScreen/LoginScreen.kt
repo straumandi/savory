@@ -1,3 +1,8 @@
+// LoginScreen.kt
+// This file contains the composable function code for the LoginScreen.
+// Last change: 25.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.loginScreen
 
 import androidx.compose.foundation.clickable

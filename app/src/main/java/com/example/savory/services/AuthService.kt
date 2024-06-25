@@ -1,3 +1,8 @@
+// AuthService.kt
+// This file contains the AuthService class that is used to handle authentication related operations.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.services
 
 import androidx.compose.runtime.mutableStateOf

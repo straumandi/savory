@@ -1,3 +1,8 @@
+// RegisterViewModel.kt
+// This file contains the RegisterViewModel class that is used to handle the business logic of the register screen.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.registerScreen
 
 import androidx.lifecycle.ViewModel

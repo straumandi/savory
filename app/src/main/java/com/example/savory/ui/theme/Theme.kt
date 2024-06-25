@@ -1,3 +1,8 @@
+// Theme.kt
+// This file contains the customLightColorScheme function that defines the color scheme used in the app.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme

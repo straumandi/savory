@@ -1,3 +1,8 @@
+// RecipeService.kt
+// This file contains the RecipeService class that is used to interact with the Firestore database to perform operations on recipes.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.services
 
 import com.example.savory.models.Recipe

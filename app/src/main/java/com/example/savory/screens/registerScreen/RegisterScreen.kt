@@ -1,3 +1,8 @@
+// RegisterScreen.kt
+// This file contains the RegisterScreen composable that is used to display the register screen in the app.
+// Last change: 24.06.2024
+// Authors: Andreas Armanious, Benedikt Schmatz
+
 package com.example.savory.screens.registerScreen
 
 import android.content.Context
